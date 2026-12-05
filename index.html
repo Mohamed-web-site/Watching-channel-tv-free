@@ -145,6 +145,16 @@ main{padding:4px 14px 40px;max-width:1200px;margin:auto}
 details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .tools{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 #offline{position:fixed;bottom:0;left:0;right:0;z-index:90;background:#c0392b;color:#fff;text-align:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));font-size:13px}#offline[hidden]{display:none}
+.pal{text-align:center;font-weight:800;font-size:16px;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line2)}
+.foot{text-align:center;color:var(--mute);font-size:13px;padding:18px 0 40px}
+[hidden]{display:none!important}
+.modal.page{padding:0;place-items:stretch;background:var(--bg);backdrop-filter:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal.page.on{display:block}
+.modal.page .box{max-width:560px;max-height:none;margin:0 auto;border:0;border-radius:0;background:transparent;padding:0 16px calc(28px + env(safe-area-inset-bottom,0px));overflow:visible}
+.phead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 0 12px;background:var(--bg)}
+.phead h2{font-size:19px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.7}
 .rowhead,.hrow{grid-column:1/-1}
 .rowhead{font-size:16px;font-weight:800;margin:10px 2px 0}
 .hrow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.hrow::-webkit-scrollbar{display:none}
@@ -190,6 +200,7 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
   <div class="grid" id="grid"></div>
   <button class="btn" id="xMore" style="display:none;margin:16px auto;padding:0 26px">عرض المزيد</button>
 </main>
+<footer class="foot"><bdi>فلسطين حرة 🇵🇸</bdi> | <bdi dir="ltr">free Palestine 🇵🇸</bdi></footer>
 
 <section id="player" aria-label="Player">
   <div class="pbar">
@@ -209,31 +220,59 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
   <div class="info"><div class="big" id="pLogo"></div><div><h3 id="iName"></h3><p id="iCat"></p></div><button class="btn ghost" id="report" style="margin-inline-start:auto;padding:0 14px;height:38px;font-size:13px">إبلاغ عن مشكلة</button></div>
 </section>
 
-<section class="modal" id="add"><div class="box">
-  <div class="prof"><div class="av">M</div><div><h3>المطوّر</h3><p>@miiii__11</p></div></div>
-  <p>للتواصل مع المطوّر، أو اقتراح قناة جديدة، أو الإبلاغ عن قناة لا تعمل.</p>
-  <a class="btn lnk" href="https://www.instagram.com/miiii__11/" target="_blank" rel="noopener">تواصل عبر إنستغرام</a>
-  <a class="btn ghost lnk" href="https://asiafilm.org/4/d88ffff2f64e04a6ca5babf01013fed4" target="_blank" rel="noopener sponsored">ادعم الموقع (رابط إعلاني)</a>
-  <button class="btn ghost" id="themeBtn">تبديل الوضع: فاتح / داكن</button>
-  <p class="note">إخلاء مسؤولية: هذا التطبيق لا يستضيف ولا يبثّ أي محتوى، وإنما يعرض روابط بث متاحة للعموم من مصادر خارجية، وحقوق جميع القنوات محفوظة لأصحابها. يحتوي الموقع على رابط اختياري لدعمه، ولا يفتح إلا بضغطتك. لطلب إزالة أي قناة، تواصل معنا عبر إنستغرام وسنحذفها فوراً.</p>
-  <details><summary>عن التطبيق وسياسة الخصوصية</summary><div class="tools">
-    <p class="note">عن التطبيق: موقع مجاني لمشاهدة القنوات التلفزيونية عبر روابط بث متاحة للعموم.</p>
-    <p class="note">الخصوصية: لا نطلب تسجيلاً ولا نجمع أي بيانات شخصية، ولا نستخدم ملفات تتبّع. تُحفظ المفضلة والقنوات المشاهدة مؤخراً والإعدادات على جهازك فقط، ويمكنك حذفها بمسح بيانات المتصفح. عند تشغيل قناة يتصل جهازك مباشرة بخادم البث الخاص بها، وقد تجمع الجهة المالكة له بيانات تقنية مثل عنوان IP وفق سياستها. رابط «ادعم الموقع» يفتح موقعاً خارجياً له سياسته الخاصة. للتواصل: إنستغرام @miiii__11.</p>
-  </div></details>
-  <details><summary>أدوات القنوات</summary><div class="tools">
-    <input id="aName" placeholder="اسم القناة">
-    <input id="aUrl" placeholder="رابط البث (.m3u8)" dir="ltr">
-    <input id="aCat" placeholder="التصنيف (اختياري)">
-    <button class="btn" id="aSave">إضافة قناة</button>
-    <textarea id="aM3u" placeholder="الصق قائمة M3U هنا"></textarea>
-    <button class="btn" id="aImp">استيراد القائمة</button>
-    <button class="btn" id="aTest">فحص القنوات الحالية</button>
-    <button class="btn ghost" id="aHide"></button>
-    <button class="btn ghost" id="aStop">إيقاف الفحص</button>
-    <button class="btn ghost" id="aClear">حذف القنوات المضافة</button>
-    <p id="prog"></p>
-  </div></details>
-  <button class="btn ghost" id="aClose">إغلاق</button>
+<section class="modal page" id="add"><div class="box">
+  <div class="phead"><button class="ib" id="aBack" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><h2>الملف الشخصي</h2></div>
+  <div class="sec">
+    <div class="prof"><div class="av">M</div><div><h3>المطوّر</h3><p dir="ltr">@miiii__11_</p></div></div>
+    <p class="pal"><bdi>فلسطين حرة 🇵🇸</bdi> | <bdi dir="ltr">free Palestine 🇵🇸</bdi></p>
+    <p>للتواصل مع المطوّر، أو اقتراح قناة جديدة، أو الإبلاغ عن قناة لا تعمل.</p>
+    <a class="btn lnk" href="https://www.instagram.com/miiii__11_/" target="_blank" rel="noopener">تواصل عبر إنستغرام</a>
+  </div>
+  <div class="sec">
+    <h3>شارك التطبيق</h3>
+    <p>أرسل رابط التطبيق لأصدقائك وعائلتك.</p>
+    <button class="btn" id="shareApp">مشاركة التطبيق</button>
+    <a class="btn ghost lnk" href="https://asiafilm.org/4/d88ffff2f64e04a6ca5babf01013fed4" target="_blank" rel="noopener sponsored">ادعم الموقع (رابط إعلاني)</a>
+  </div>
+  <div class="sec" id="installBox">
+    <h3>تثبيت التطبيق على هاتفك</h3>
+    <button class="btn" id="installBtn" hidden>تثبيت التطبيق الآن</button>
+    <h4>أندرويد (Chrome)</h4>
+    <ol class="steps">
+      <li>افتح الموقع في متصفح Chrome.</li>
+      <li>اضغط على النقاط الثلاث ⋮ أعلى الشاشة.</li>
+      <li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+      <li>اضغط «تثبيت» أو «إضافة» للتأكيد.</li>
+      <li>سيظهر التطبيق في شاشتك الرئيسية ويفتح بملء الشاشة.</li>
+    </ol>
+    <h4>آيفون (Safari)</h4>
+    <ol class="steps">
+      <li>اضغط زر المشاركة في أسفل الشاشة.</li>
+      <li>اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li>
+    </ol>
+  </div>
+  <div class="sec">
+    <button class="btn ghost" id="themeBtn">تبديل الوضع: فاتح / داكن</button>
+    <details><summary>أدوات القنوات</summary><div class="tools">
+      <input id="aName" placeholder="اسم القناة">
+      <input id="aUrl" placeholder="رابط البث (.m3u8)" dir="ltr">
+      <input id="aCat" placeholder="التصنيف (اختياري)">
+      <button class="btn" id="aSave">إضافة قناة</button>
+      <textarea id="aM3u" placeholder="الصق قائمة M3U هنا"></textarea>
+      <button class="btn" id="aImp">استيراد القائمة</button>
+      <button class="btn" id="aTest">فحص القنوات الحالية</button>
+      <button class="btn ghost" id="aHide"></button>
+      <button class="btn ghost" id="aStop">إيقاف الفحص</button>
+      <button class="btn ghost" id="aClear">حذف القنوات المضافة</button>
+      <p id="prog"></p>
+    </div></details>
+    <details><summary>عن التطبيق وسياسة الخصوصية</summary><div class="tools">
+      <p class="note">عن التطبيق: موقع مجاني لمشاهدة القنوات التلفزيونية عبر روابط بث متاحة للعموم.</p>
+      <p class="note">الخصوصية: لا نطلب تسجيلاً ولا نجمع أي بيانات شخصية، ولا نستخدم ملفات تتبّع. تُحفظ المفضلة والقنوات المشاهدة مؤخراً والإعدادات على جهازك فقط، ويمكنك حذفها بمسح بيانات المتصفح. عند تشغيل قناة يتصل جهازك مباشرة بخادم البث الخاص بها، وقد تجمع الجهة المالكة له بيانات تقنية مثل عنوان IP وفق سياستها. رابط «ادعم الموقع» يفتح موقعاً خارجياً له سياسته الخاصة. للتواصل: إنستغرام @miiii__11_.</p>
+    </div></details>
+    <p class="note">إخلاء مسؤولية: هذا التطبيق لا يستضيف ولا يبثّ أي محتوى، وإنما يعرض روابط بث متاحة للعموم من مصادر خارجية، وحقوق جميع القنوات محفوظة لأصحابها. يحتوي الموقع على رابط اختياري لدعمه، ولا يفتح إلا بضغطتك. لطلب إزالة أي قناة، تواصل معنا عبر إنستغرام وسنحذفها فوراً.</p>
+  </div>
+  <button class="btn ghost" id="aClose">رجوع</button>
 </div></section>
 <section class="modal" id="opt"><div class="box"><h3>خيارات التشغيل</h3><div id="optBody"></div><button class="btn ghost" id="optClose">إغلاق</button></div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js';document.head.appendChild(s)"></script>
@@ -297,6 +336,15 @@ let EXTRA=[],extraState='',xCat='',shown=150,totalX=0;
 let custom=store.get('custom',[]),ALL=[...CHANNELS,...custom],cats,tmo;
 const CAT_AR={Favourites:'المفضلة','Most watched':'الأكثر مشاهدة',All:'الكل',Extra:'إضافية'}
 const GROUP_AR={News:'أخبار',Sports:'رياضة',Kids:'أطفال',Movies:'أفلام',Music:'موسيقى',Entertainment:'ترفيه',Documentary:'وثائقيات',Religious:'دينية',General:'عامة',Education:'تعليم',Lifestyle:'نمط الحياة',Comedy:'كوميديا',Animation:'رسوم متحركة',Business:'أعمال',Culture:'ثقافة',Weather:'الطقس',Shop:'تسوق',Series:'مسلسلات',Family:'عائلة',Classic:'كلاسيكية',Cooking:'طبخ',Travel:'سفر',Science:'علوم',Auto:'سيارات',Relax:'استرخاء',Legislative:'تشريعية',Public:'عامة',Outdoor:'مغامرات',Undefined:'غير مصنفة'};
+/* زر الرجوع: يغلق الصفحة المفتوحة أولاً قبل الخروج */
+const layers=[];let skipPop=0;
+function openLayer(n){if(!layers.includes(n)){layers.push(n);history.pushState({l:n},'')}}
+function closeLayerUI(n){const i=layers.lastIndexOf(n);if(i>=0){layers.splice(i,1);skipPop++;history.back()}}
+addEventListener('popstate',()=>{if(skipPop>0){skipPop--;return}
+  const n=layers.pop();
+  if(n==='opt')$('#opt').classList.remove('on');
+  else if(n==='profile')$('#add').classList.remove('on');
+  else if(n==='player')close()});
 const norm=t=>(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 const gl=g=>GROUP_AR[g]||g;;
 const catLabel=c=>CAT_AR[c]||c;
@@ -411,7 +459,7 @@ function setMsg(html){const m=$('#msg');m.innerHTML=html?`<div>${html}</div>`:''
 function play(i){
   cur=i;const c=list[i];if(!c)return;
   views[key(c)]=(views[key(c)]||0)+1;store.set('views',views);recent=[key(c),...recent.filter(x=>x!==key(c))].slice(0,12);store.set('recent',recent);
-  $('#player').classList.add('on');document.body.style.overflow='hidden';
+  $('#player').classList.add('on');document.body.style.overflow='hidden';openLayer('player');
   $('#pTitle').textContent=c.name;$('#iName').textContent=c.name;$('#iCat').textContent=gl(c.cat||'');
   $('#pLogo').innerHTML=logoHTML(c);
   $('#strip').innerHTML=list.map((x,j)=>`<button class="chip ${j===i?'on':''}" data-j="${j}"><div class="ci">${x.logo?`<img src="${x.logo}" alt="" onerror="this.parentNode.textContent='${initial(x.name)}'">`:initial(x.name)}</div><span>${esc(x.name)}</span></button>`).join('');
@@ -435,7 +483,7 @@ function load(url,k=0){
 }
 $('#strip').onclick=e=>{const c=e.target.closest('.chip');if(c)play(+c.dataset.j)};
 $('#back').onclick=close;
-function close(){clearTimeout(tmo);$('#player').classList.remove('on');document.body.style.overflow='';const v=$('#video');v.pause();if(hls){hls.destroy();hls=null}v.removeAttribute('src');v.load();renderGrid()}
+function close(){closeLayerUI('player');clearTimeout(tmo);$('#player').classList.remove('on');document.body.style.overflow='';const v=$('#video');v.pause();if(hls){hls.destroy();hls=null}v.removeAttribute('src');v.load();renderGrid()}
 $('#fs').onclick=()=>{const s=document.querySelector('.stage');(s.requestFullscreen||s.webkitRequestFullscreen||(()=>$('#video').webkitEnterFullscreen&&$('#video').webkitEnterFullscreen())).call(s)};
 addEventListener('keydown',e=>{
   if(!$('#player').classList.contains('on'))return;
@@ -451,8 +499,8 @@ $('#prev').onclick=()=>play(Math.max(cur-1,0));
 $('#next').onclick=()=>play(Math.min(cur+1,list.length-1));
 $('#pip').onclick=()=>{const v=$('#video');if(!document.pictureInPictureEnabled)return;document.pictureInPictureElement?document.exitPictureInPicture():v.requestPictureInPicture().catch(()=>{})};
 function saveCustom(){store.set('custom',custom);ALL=[...CHANNELS,...custom];buildCats();renderTabs();renderGrid()}
-$('#btnAdd').onclick=()=>$('#add').classList.add('on');
-$('#aClose').onclick=()=>$('#add').classList.remove('on');
+$('#btnAdd').onclick=()=>{$('#add').classList.add('on');openLayer('profile')};
+$('#aClose').onclick=$('#aBack').onclick=()=>{$('#add').classList.remove('on');closeLayerUI('profile')};
 $('#aSave').onclick=()=>{const n=$('#aName').value.trim(),u=$('#aUrl').value.trim();
   if(!n||!/^https?:\/\//i.test(u))return alert('أدخل اسم القناة ورابطاً صحيحاً');
   custom.push({name:n,url:u,logo:'',cat:$('#aCat').value.trim()||'مضافة'});saveCustom();
@@ -509,8 +557,8 @@ function renderOpts(){
     sec('سرعة التشغيل',[.5,.75,1,1.25,1.5,2].map(x=>b(x+'×','p:'+x,speed===x)))+
     sec('مؤقت النوم',[['إيقاف',0],['15 دقيقة',15],['30 دقيقة',30],['60 دقيقة',60],['90 دقيقة',90]].map(([t,m])=>b(t,'z:'+m,sleepMin===m)))+
     sec('أدوات',[b('إعادة التحميل','r'),b(v.muted?'تشغيل الصوت':'كتم الصوت','m'),b('صورة داخل صورة','pip'),b('ملء الشاشة','fs'),...((v.remote||v.webkitShowPlaybackTargetPicker)?[b('بث إلى التلفاز','cast')]:[])])}
-$('#opts').onclick=()=>{renderOpts();$('#opt').classList.add('on')};
-$('#optClose').onclick=()=>$('#opt').classList.remove('on');
+$('#opts').onclick=()=>{renderOpts();$('#opt').classList.add('on');openLayer('opt')};
+$('#optClose').onclick=()=>{$('#opt').classList.remove('on');closeLayerUI('opt')};
 $('#optBody').onclick=e=>{const t=e.target.closest('.opt');if(!t)return;const [a,x]=t.dataset.a.split(':'),v=$('#video'),c=list[cur];
   if(a==='q'&&hls){hls.currentLevel=+x;qh=+x<0?-1:hls.levels[+x].height;store.set('qh',qh)}
   else if(a==='s')load(c.url,+x);
@@ -521,7 +569,7 @@ $('#optBody').onclick=e=>{const t=e.target.closest('.opt');if(!t)return;const [a
   else if(a==='m')v.muted=!v.muted;
   else if(a==='cast'){v.remote?v.remote.prompt().catch(()=>{}):v.webkitShowPlaybackTargetPicker()}
   else if(a==='pip')$('#pip').click();
-  else if(a==='fs'){$('#opt').classList.remove('on');$('#fs').click();return}
+  else if(a==='fs'){$('#opt').classList.remove('on');closeLayerUI('opt');$('#fs').click();return}
   renderOpts()};
 function renderRecent(){const el=$('#recent'),rl=recent.map(k=>ALL.concat(EXTRA).find(c=>key(c)===k)).filter(Boolean);
   el.innerHTML=cat==='All'&&!query&&rl.length?`<div class="rowhead">شاهدتها مؤخراً</div><div class="hrow">${rl.map((c,i)=>`<button class="rchip" data-r="${i}">${logoHTML(c)}<span>${esc(c.name)}</span></button>`).join('')}</div>`:'';el._l=rl}
@@ -538,7 +586,7 @@ matchMedia('(orientation:landscape)').addEventListener('change',e=>{if(!$('#play
 const applyTheme=()=>{document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='light'?'#f3f6fc':'#050912'};
 $('#themeBtn').onclick=()=>{theme=theme==='light'?'dark':'light';store.set('theme',theme);applyTheme()};applyTheme();
 /* الإبلاغ عن مشكلة */
-$('#report').onclick=()=>{const c=list[cur];if(!c)return;status[key(c)]=false;store.set('status',status);window.open('https://ig.me/m/miiii__11','_blank')};
+$('#report').onclick=()=>{const c=list[cur];if(!c)return;status[key(c)]=false;store.set('status',status);window.open('https://ig.me/m/miiii__11_','_blank')};
 /* تنقّل بالأسهم (ريموت التلفاز) */
 addEventListener('keydown',e=>{if($('#player').classList.contains('on')||e.target.tagName==='INPUT'||!/^Arrow/.test(e.key))return;
   const cs=[...document.querySelectorAll('.tab,.rchip,.tile,.card')],a=document.activeElement;if(!cs.includes(a)){if(cs[0]){cs[0].focus();e.preventDefault()}return}
@@ -549,6 +597,16 @@ addEventListener('keydown',e=>{if($('#player').classList.contains('on')||e.targe
   if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'center'});e.preventDefault()}});
 const net=()=>{$('#offline').hidden=navigator.onLine};
 addEventListener('online',()=>{net();if(extraState==='err')loadExtra()});addEventListener('offline',net);net();
+const SITE='https://mohamed-web-site.github.io/Watching-channel-tv-free/';
+$('#shareApp').onclick=async()=>{const b=$('#shareApp'),t=b.textContent;
+  try{if(navigator.share)await navigator.share({title:'بث مباشر | القنوات التلفزيونية',text:'شاهد القنوات التلفزيونية مباشرة مجاناً:',url:SITE});
+    else{await navigator.clipboard.writeText(SITE);b.textContent='تم نسخ الرابط ✓';setTimeout(()=>b.textContent=t,2000)}}
+  catch(e){if(e&&e.name!=='AbortError')prompt('انسخ الرابط:',SITE)}};
+let dip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#installBtn').hidden=false});
+$('#installBtn').onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$('#installBtn').hidden=true};
+addEventListener('appinstalled',()=>{$('#installBox').hidden=true});
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#installBox').hidden=true;
 /* تثبيت كتطبيق + فحص تلقائي كل 24 ساعة */
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(window.Hls&&Hls.isSupported()&&Date.now()-store.get('lastCheck',0)>864e5)setTimeout(()=>testAll().then(()=>store.set('lastCheck',Date.now())),4000);
