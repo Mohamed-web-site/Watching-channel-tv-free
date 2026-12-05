@@ -139,6 +139,7 @@ main{padding:4px 14px 40px;max-width:1200px;margin:auto}
 .lnk{display:grid;place-items:center;text-decoration:none}
 details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .tools{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.adbox{text-align:center;margin:10px 0}.adbox small{display:block;color:var(--mute);font-size:11px;margin-bottom:4px}.adbox iframe{border:0;display:block;margin:0 auto;max-width:100%}
 .rowhead,.hrow{grid-column:1/-1}
 .rowhead{font-size:16px;font-weight:800;margin:10px 2px 0}
 .hrow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.hrow::-webkit-scrollbar{display:none}
@@ -170,8 +171,10 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 <main>
   <div class="xbar" id="extraBar" hidden><select id="xCat"></select><span id="xCount"></span><button class="btn" id="xTest">فحص المعروضة</button><button class="btn ghost" id="xStop">إيقاف</button></div>
   <div id="recent"></div>
+  <div class="adbox" id="adBannerBox"><small>إعلان</small><iframe id="adBanner" width="300" height="250" scrolling="no" title="إعلان" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
   <div class="grid" id="grid"></div>
   <button class="btn" id="xMore" style="display:none;margin:16px auto;padding:0 26px">عرض المزيد</button>
+  <div class="adbox"><small>إعلان</small><div id="container-053a43c00628671e23d94bc56e5a44fd"></div></div>
 </main>
 
 <section id="player" aria-label="Player">
@@ -193,12 +196,12 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 </section>
 
 <section class="modal" id="add"><div class="box">
-  <div class="prof"><div class="av">M</div><div><h3>المطوّر</h3><p>@miiii__11_</p></div></div>
-  <p>للتواصل مع المطوّر، أو اقتراح قناة جديدة، أو الإبلاغ عن قناة لا تعمل.free Palestine| فلسطين حرة 🇵🇸🇵🇸</p>
+  <div class="prof"><div class="av">M</div><div><h3>المطوّر</h3><p>@miiii__11</p></div></div>
+  <p>للتواصل مع المطوّر، أو اقتراح قناة جديدة، أو الإبلاغ عن قناة لا تعمل.</p>
   <a class="btn lnk" href="https://www.instagram.com/miiii__11/" target="_blank" rel="noopener">تواصل عبر إنستغرام</a>
   <a class="btn ghost lnk" href="https://asiafilm.org/4/d88ffff2f64e04a6ca5babf01013fed4" target="_blank" rel="noopener sponsored">ادعم الموقع (رابط إعلاني)</a>
   <button class="btn ghost" id="themeBtn">تبديل الوضع: فاتح / داكن</button>
-  <p class="note">إخلاء مسؤولية: هذا التطبيق لا يستضيف ولا يبثّ أي محتوى، وإنما يعرض روابط بث متاحة للعموم من مصادر خارجية، وحقوق جميع القنوات محفوظة لأصحابها. يحتوي الموقع على رابط إعلاني اختياري لدعمه، ولا يفتح إلا بضغطتك. لطلب إزالة أي قناة، تواصل معنا عبر إنستغرام وسنحذفها فوراً.</p>
+  <p class="note">إخلاء مسؤولية: هذا التطبيق لا يستضيف ولا يبثّ أي محتوى، وإنما يعرض روابط بث متاحة للعموم من مصادر خارجية، وحقوق جميع القنوات محفوظة لأصحابها. يعرض الموقع إعلانات لتغطية تكاليفه، وفيه رابط اختياري لدعمه لا يفتح إلا بضغطتك. لطلب إزالة أي قناة، تواصل معنا عبر إنستغرام وسنحذفها فوراً.</p>
   <details><summary>أدوات القنوات</summary><div class="tools">
     <input id="aName" placeholder="اسم القناة">
     <input id="aUrl" placeholder="رابط البث (.m3u8)" dir="ltr">
@@ -480,6 +483,11 @@ addEventListener('keydown',e=>{if($('#player').classList.contains('on')||e.targe
     const ok=e.key==='ArrowRight'?dx>10&&Math.abs(dy)<h:e.key==='ArrowLeft'?dx<-10&&Math.abs(dy)<h:e.key==='ArrowDown'?dy>10:dy<-10;
     if(ok){const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=c}}}
   if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'center'});e.preventDefault()}});
+/* الإعلانات */
+function loadAds(){
+  $('#adBanner').srcdoc='<!doctype html><html><body style="margin:0"><script>atOptions={"key":"798697a99e805e50f52a2b38d2d61bba","format":"iframe","height":250,"width":300,"params":{}};<\/script><script data-cfasync="false" src="https://czernik.org/22/798697a99e805e50f52a2b38d2d61bba"><\/script></body></html>';
+  const n=document.createElement('script');n.async=true;n.setAttribute('data-cfasync','false');n.src='https://czernik.org/21/053a43c00628671e23d94bc56e5a44fd';document.body.appendChild(n)}
+addEventListener('load',()=>setTimeout(loadAds,1500));
 /* تثبيت كتطبيق + فحص تلقائي كل 24 ساعة */
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(window.Hls&&Hls.isSupported()&&Date.now()-store.get('lastCheck',0)>864e5)setTimeout(()=>testAll().then(()=>store.set('lastCheck',Date.now())),4000);
