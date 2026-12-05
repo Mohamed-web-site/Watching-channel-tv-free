@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#050912">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="بث مباشر">
+<meta name="description" content="شاهد القنوات التلفزيونية مباشرة من هاتفك: أخبار ورياضة وأطفال وأفلام، وقنوات مغربية وعربية وعالمية، بدون تسجيل.">
+<link rel="canonical" href="https://mohamed-web-site.github.io/Watching-channel-tv-free/">
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="بث مباشر">
+<meta property="og:title" content="بث مباشر | القنوات التلفزيونية"><meta property="og:description" content="شاهد القنوات التلفزيونية مباشرة من هاتفك: أخبار ورياضة وأطفال وأفلام، وقنوات مغربية وعربية وعالمية، بدون تسجيل.">
+<meta property="og:url" content="https://mohamed-web-site.github.io/Watching-channel-tv-free/"><meta property="og:image" content="https://mohamed-web-site.github.io/Watching-channel-tv-free/icon-512.png"><meta name="twitter:card" content="summary">
 <title>بث مباشر | القنوات التلفزيونية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
@@ -139,6 +144,7 @@ main{padding:4px 14px 40px;max-width:1200px;margin:auto}
 .lnk{display:grid;place-items:center;text-decoration:none}
 details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .tools{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+#offline{position:fixed;bottom:0;left:0;right:0;z-index:90;background:#c0392b;color:#fff;text-align:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));font-size:13px}#offline[hidden]{display:none}
 .rowhead,.hrow{grid-column:1/-1}
 .rowhead{font-size:16px;font-weight:800;margin:10px 2px 0}
 .hrow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.hrow::-webkit-scrollbar{display:none}
@@ -153,6 +159,16 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 [data-theme=light] .top,[data-theme=light] .pbar{background:rgba(255,255,255,.92)}
 [data-theme=light] .fav,[data-theme=light] .mv button{background:rgba(255,255,255,.9)}
 [data-theme=light] .msg{background:rgba(255,255,255,.92)}
+.tiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 8px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);color:var(--text)}
+.tile:hover,.tile:focus-visible{border-color:var(--blue);transform:translateY(-2px)}
+.tile svg,.tab .ti svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile svg{width:34px;height:34px;color:var(--cyan)}
+.tile b{font-size:15px}.tile small{color:var(--mute);font-size:12px}
+.tab{gap:8px}
+.tab .ti{display:grid;width:20px;height:20px;border:0;background:none;border-radius:0;color:inherit}
+.tab .ti svg{width:20px;height:20px}
+.tab.on .ti{background:none;border:0;color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -168,7 +184,8 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 <div class="search" id="searchBox"><input id="q" type="search" placeholder="ابحث عن قناة…" autocomplete="off"></div>
 <nav class="tabs" id="tabs" aria-label="Categories"></nav>
 <main>
-  <div class="xbar" id="extraBar" hidden><select id="xCat"></select><span id="xCount"></span><button class="btn" id="xTest">فحص المعروضة</button><button class="btn ghost" id="xStop">إيقاف</button></div>
+  <div class="xbar" id="extraBar" hidden><button class="btn ghost" id="xBack">‹ الأقسام</button><select id="xCat" style="display:none"></select><span id="xCount"></span><button class="btn" id="xTest">فحص المعروضة</button><button class="btn ghost" id="xStop">إيقاف</button></div>
+  <div id="offline" hidden>لا يوجد اتصال بالإنترنت</div>
   <div id="recent"></div>
   <div class="grid" id="grid"></div>
   <button class="btn" id="xMore" style="display:none;margin:16px auto;padding:0 26px">عرض المزيد</button>
@@ -198,7 +215,11 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
   <a class="btn lnk" href="https://www.instagram.com/miiii__11/" target="_blank" rel="noopener">تواصل عبر إنستغرام</a>
   <a class="btn ghost lnk" href="https://asiafilm.org/4/d88ffff2f64e04a6ca5babf01013fed4" target="_blank" rel="noopener sponsored">ادعم الموقع (رابط إعلاني)</a>
   <button class="btn ghost" id="themeBtn">تبديل الوضع: فاتح / داكن</button>
-  <p class="note">إخلاء مسؤولية: هذا التطبيق لا يستضيف ولا يبثّ أي محتوى، وإنما يعرض روابط بث متاحة للعموم من مصادر خارجية، وحقوق جميع القنوات محفوظة لأصحابها. يحتوي الموقع على رابط إعلاني اختياري لدعمه، ولا يفتح إلا بضغطتك. لطلب إزالة أي قناة، تواصل معنا عبر إنستغرام وسنحذفها فوراً.</p>
+  <p class="note">إخلاء مسؤولية: هذا التطبيق لا يستضيف ولا يبثّ أي محتوى، وإنما يعرض روابط بث متاحة للعموم من مصادر خارجية، وحقوق جميع القنوات محفوظة لأصحابها. يحتوي الموقع على رابط اختياري لدعمه، ولا يفتح إلا بضغطتك. لطلب إزالة أي قناة، تواصل معنا عبر إنستغرام وسنحذفها فوراً.</p>
+  <details><summary>عن التطبيق وسياسة الخصوصية</summary><div class="tools">
+    <p class="note">عن التطبيق: موقع مجاني لمشاهدة القنوات التلفزيونية عبر روابط بث متاحة للعموم.</p>
+    <p class="note">الخصوصية: لا نطلب تسجيلاً ولا نجمع أي بيانات شخصية، ولا نستخدم ملفات تتبّع. تُحفظ المفضلة والقنوات المشاهدة مؤخراً والإعدادات على جهازك فقط، ويمكنك حذفها بمسح بيانات المتصفح. عند تشغيل قناة يتصل جهازك مباشرة بخادم البث الخاص بها، وقد تجمع الجهة المالكة له بيانات تقنية مثل عنوان IP وفق سياستها. رابط «ادعم الموقع» يفتح موقعاً خارجياً له سياسته الخاصة. للتواصل: إنستغرام @miiii__11.</p>
+  </div></details>
   <details><summary>أدوات القنوات</summary><div class="tools">
     <input id="aName" placeholder="اسم القناة">
     <input id="aUrl" placeholder="رابط البث (.m3u8)" dir="ltr">
@@ -215,7 +236,7 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
   <button class="btn ghost" id="aClose">إغلاق</button>
 </div></section>
 <section class="modal" id="opt"><div class="box"><h3>خيارات التشغيل</h3><div id="optBody"></div><button class="btn ghost" id="optClose">إغلاق</button></div></section>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js';document.head.appendChild(s)"></script>
 <script>
 /* ============ CHANNELS — زيد القنوات هنا ============
    name: اسم القناة | logo: رابط الصورة | url: رابط البث (.m3u8 أو mp4) | cat: التصنيف */
@@ -242,10 +263,10 @@ const CHANNELS = [
   {name:"فلسطيني تيفي", logo:"https://i.ibb.co/J67vGwr/0450446e4de332d56bf00f2983619cfa.jpg", cat:"فلسطين", url:"https://rp.tactivemedia.com/palestiniantv_source/live/playlist.m3u8"},
   {name:"وطن تيفي", logo:"https://i.ibb.co/J67vGwr/0450446e4de332d56bf00f2983619cfa.jpg", cat:"فلسطين", url:"https://htvmada.mada.ps:4443/wattan/index.m3u8"},
   /* قنوات جديدة (روابط رسمية معروفة، لم أستطع اختبارها من هنا) */
-  {name:"الجزيرة", logo:"https://i.ibb.co/Z0MQ22x/95055cc87206791a5a2af80530c789f0.jpg", cat:"أخبار", url:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8"},
-  {name:"France 24 English", logo:"", cat:"أخبار", url:"https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_5000.m3u8"},
-  {name:"France 24 Français", logo:"", cat:"أخبار", url:"https://live.france24.com/hls/live/2037179-b/F24_FR_HI_HLS/master_5000.m3u8"},
-  {name:"DW عربية", logo:"", cat:"أخبار", url:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8"},
+  {name:"الجزيرة", logo:"https://i.ibb.co/Z0MQ22x/95055cc87206791a5a2af80530c789f0.jpg", cat:"قنوات دولية", url:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8"},
+  {name:"France 24 English", logo:"", cat:"قنوات دولية", url:"https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_5000.m3u8"},
+  {name:"France 24 Français", logo:"", cat:"قنوات دولية", url:"https://live.france24.com/hls/live/2037179-b/F24_FR_HI_HLS/master_5000.m3u8"},
+  {name:"DW عربية", logo:"", cat:"قنوات دولية", url:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8"},
   {name:"2M Monde", logo:"https://i.ibb.co/4Z3jb040/87aebf8b47316315769a80f357b7fbd1.jpg", cat:"المغرب", url:["https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", "https://cdn-globecast.akamaized.net/live/eds/2m_monde/hls_video_ts_tuhawxpiemz257adfc/2m_monde.m3u8"]},
   {name:"شادا تيفي", logo:"", cat:"المغرب", url:"https://edge13.vedge.infomaniak.com/livecast/ik:chadatv/manifest.m3u8"},
   /* مغربية */
@@ -267,7 +288,7 @@ const ICON={
   all:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
   tv:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m8 2 4 3 4-3"/></svg>'};
 
-let favs=store.get('favs',[]), views=store.get('views',{}), cat='All', list=[], cur=-1, hls=null, query='';
+let favs=store.get('favs',[]), views=store.get('views',{}), cat='Extra', list=[], cur=-1, hls=null, query='';
 let status=store.get('status',{}),hideDead=store.get('hideDead',true);
 const PROXY='';/* عنوان Cloudflare Worker (اختياري) */
 const px=u=>PROXY&&/easybroadcast\.io/.test(u)?PROXY.replace(/\/?$/,'/')+'?u='+encodeURIComponent(u):u;
@@ -296,40 +317,85 @@ function getList(){
   else{const o=[...new Set(l.map(c=>c.cat))];l=[...l].sort((a,b)=>o.indexOf(a.cat)-o.indexOf(b.cat))}
   return l;
 }
+const CI={
+news:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+sport:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3.2 3.4 3.2 9.4 0 12.8M18.4 5.6c-3.2 3.4-3.2 9.4 0 12.8"/>',
+kids:'<circle cx="12" cy="13" r="7"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="6.5" r="2.5"/><path d="M9.5 14.5c1.5 1.5 3.5 1.5 5 0M9.5 11h.01M14.5 11h.01"/>',
+film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+music:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+star:'<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.8z"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+mosque:'<path d="M5 21V12a7 7 0 0 1 14 0v9M3 21h18M12 5V2M9 21v-5a3 3 0 0 1 6 0v5"/>',
+tv:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M12 18v3M9 3l3 3 3-3"/>',
+book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7"/>',
+heart:'<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.7l8.8-8.7a5.2 5.2 0 0 0 0-7.4z"/>',
+smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9h.01M15 9h.01"/>',
+spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',
+brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01"/>',
+cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 11a3.5 3.5 0 0 1-.5 7z"/>',
+bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+users:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 14.5c3 0 5 1.8 5 5"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+chef:'<path d="M7 14a4 4 0 1 1 1.5-7.7A4 4 0 0 1 16 6.3 4 4 0 1 1 17 14zM7 14v6h10v-6M7 17h10"/>',
+plane:'<path d="M21 3 3 10l7 3 3 7zM10 13l4-4"/>',
+flask:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/>',
+car:'<path d="M5 16v-5l2-5h10l2 5v5M3 16h18v3H3zM7 19v2M17 19v2M6 11h12"/>',
+leaf:'<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10"/>',
+bank:'<path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
+mount:'<path d="m3 20 6-11 4 6 3-4 5 9z"/>',
+grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+pin:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'};
+const KM={News:'news',أخبار:'news',Sports:'sport',رياضة:'sport',Kids:'kids',أطفال:'kids',Movies:'film',Series:'film',Music:'music',Entertainment:'star',Documentary:'globe',وثائقيات:'globe','قنوات دولية':'globe',Religious:'mosque',دينية:'mosque',General:'tv',Public:'tv',Education:'book',Lifestyle:'heart',Comedy:'smile',Animation:'spark',Business:'brief',Culture:'palette',Weather:'cloud',Shop:'bag',Family:'users',Classic:'clock',Cooking:'chef',Travel:'plane',Science:'flask',Auto:'car',Relax:'leaf',Legislative:'bank',Outdoor:'mount',Undefined:'grid',فلسطين:'pin',المغرب:'pin',Extra:'plus'};
+const ci=k=>`<svg viewBox="0 0 24 24">${CI[KM[k]]||CI.tv}</svg>`;
+function tilesHTML(){const m={};EXTRA.forEach(c=>{if(hideDead&&status[key(c)]===false)return;m[c.cat]=(m[c.cat]||0)+1});
+  const pri=['News','Sports','Kids','Movies','Series','Music','Entertainment','Documentary','Religious','Education','Comedy','Animation','Culture','Lifestyle','Cooking','Family','General'];
+  const g=Object.keys(m).sort((a,b)=>{const x=pri.indexOf(a),y=pri.indexOf(b);return (x<0?99:x)-(y<0?99:y)||m[b]-m[a]});
+  return `<div class="tiles">${g.map(k=>`<button class="tile" data-g="${esc(k)}">${ci(k)}<b>${esc(gl(k))}</b><small>${m[k]} قناة</small></button>`).join('')}</div>`}
 function renderTabs(){
   $('#tabs').innerHTML=cats.map(c=>{
     const ic=c==='Favourites'?ICON.fav:c==='Most watched'?ICON.top:c==='All'?ICON.all:ICON.tv,sp=['Favourites','Most watched','All','Extra'].includes(c);
-    return `<button class="tab ${c===cat?'on':''}" data-c="${esc(c)}"><div class="ti">${sp?ic:initial(c)}</div><span>${esc(catLabel(c))}</span></button>`}).join('');
+    return `<button class="tab ${c===cat?'on':''}" data-c="${esc(c)}"><div class="ti">${sp&&c!=='Extra'?ic:ci(c)}</div><span>${esc(catLabel(c))}</span></button>`}).join('');
 }
 function emptyMsg(){
   if(cat==='Extra'&&!query)return extraState==='loading'?'جارٍ تحميل القنوات الإضافية…<br>قد يستغرق ذلك دقيقة.':extraState==='err'?'تعذر تحميل القنوات.<br>تحقق من اتصال الإنترنت ثم اضغط على «إضافية» مرة أخرى.':'لم يتم العثور على قنوات.';
   return cat==='Favourites'&&!query?'لا توجد قنوات في المفضلة.<br>اضغط على القلب لإضافة قناة.':'لم يتم العثور على قنوات.'}
+const idb={
+  open:()=>new Promise((res,rej)=>{const r=indexedDB.open('tvcache',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}),
+  async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
+  async set(k,v){try{const d=await this.open();d.transaction('k','readwrite').objectStore('k').put(v,k)}catch(e){}}};
+const filterExtra=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
+  return arr.map(x=>({...x,url:x.url.filter(u=>!(https&&/^http:/i.test(u)))})).filter(x=>x.url.length&&!known.has(x.name)&&!/^(xxx|adult)$/i.test(x.cat))};
 async function loadExtra(){
-  extraState='loading';renderGrid();
+  extraState='loading';
+  const c=await idb.get('extra');
+  if(c&&c.d){EXTRA=filterExtra(c.d);extraState='ok'}
+  renderGrid();
+  if(c&&Date.now()-c.t<864e5)return;
   try{const r=await fetch('https://iptv-org.github.io/iptv/index.m3u');if(!r.ok)throw 0;
-    const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
-    EXTRA=parseM3U(await r.text()).map(x=>({...x,url:x.url.filter(u=>!(https&&/^http:/i.test(u)))})).filter(x=>x.url.length&&!known.has(x.name)&&!/^(xxx|adult)$/i.test(x.cat));
-    extraState='ok'}catch(e){extraState='err'}
-  const g=[...new Set(EXTRA.map(c=>c.cat))].sort();
-  $('#xCat').innerHTML='<option value="">كل التصنيفات ('+EXTRA.length+')</option>'+g.map(x=>`<option value="${esc(x)}">${esc(gl(x))}</option>`).join('');
+    const raw=parseM3U(await r.text());idb.set('extra',{t:Date.now(),d:raw});EXTRA=filterExtra(raw);extraState='ok'}
+  catch(e){if(!(c&&c.d))extraState='err'}
   renderGrid()}
 async function testShown(){if(busy)return;busy=true;const items=list.slice();let ok=0;
   await pool(items,async c=>{let g=false;for(const u of [].concat(c.url)){if(await probe(u)){g=true;break}}status[key(c)]=g;if(g)ok++},8,d=>$('#xCount').textContent=`فحص ${d}/${items.length} — تعمل ${ok}`);
   busy=false;store.set('status',status);renderGrid()}
 function renderGrid(){
-  list=getList(); $('#title').textContent=query?'بحث':catLabel(cat);
-  const xs=cat==='Extra'&&!query&&extraState==='ok';
+  list=getList(); $('#title').textContent=query?'بحث':(cat==='Extra'&&xCat?gl(xCat):catLabel(cat));
+  const xt=cat==='Extra'&&!query&&extraState==='ok'&&!xCat,xs=cat==='Extra'&&!query&&extraState==='ok'&&!!xCat;if(xt)list=[];
   $('#extraBar').hidden=!xs;$('#xMore').style.display=xs&&list.length<totalX?'block':'none';
   if(xs)$('#xCount').textContent=`عرض ${list.length} من ${totalX}`;
   const card=(c,i)=>`<div class="card ${status[key(c)]===false?'dead':status[key(c)]?'ok':''}" tabindex="0" data-i="${i}" role="button" aria-label="${esc(c.name)}"><button class="fav ${favs.includes(key(c))?'on':''}" data-f="${i}" aria-label="مفضلة">${ICON.fav}</button>${cat==='Favourites'&&!query?`<div class="mv"><button data-mv="-1" data-i="${i}">›</button><button data-mv="1" data-i="${i}">‹</button></div>`:''}<div class="logo">${logoHTML(c)}</div><div class="name">${esc(c.name)}</div><div class="tag">${esc(gl(c.cat||''))}</div></div>`;
   let gh='';
-  if(!list.length)gh=`<div class="empty">${ICON.fav}<br>${emptyMsg()}</div>`;
+  if(xt)gh=tilesHTML();
+  else if(!list.length)gh=`<div class="empty">${ICON.fav}<br>${emptyMsg()}</div>`;
   else if(cat==='All'&&!query){let last;list.forEach((c,i)=>{if(i===0||c.cat!==last){if(i)gh+='</div>';gh+=`<div class="rowhead">${esc(gl(c.cat||'أخرى'))}</div><div class="hrow">`;last=c.cat}gh+=card(c,i)});gh+='</div>'}
   else gh=list.map(card).join('');
   $('#grid').innerHTML=gh;renderRecent();
 }
-$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;cat=t.dataset.c;query='';shown=150;if(cat==='Extra'&&extraState!=='ok'&&extraState!=='loading')loadExtra();$('#q').value='';renderTabs();renderGrid();t.scrollIntoView({inline:'center',behavior:'smooth'})};
+$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;cat=t.dataset.c;query='';shown=150;if(cat==='Extra')xCat='';if(cat==='Extra'&&extraState!=='ok'&&extraState!=='loading')loadExtra();$('#q').value='';renderTabs();renderGrid();t.scrollIntoView({inline:'center',behavior:'smooth'})};
 $('#grid').onclick=e=>{
+  const tl=e.target.closest('.tile');if(tl){xCat=tl.dataset.g;shown=150;renderGrid();scrollTo(0,0);return}
   const mv=e.target.closest('[data-mv]');if(mv){e.stopPropagation();const k=key(list[mv.dataset.i]),i=favs.indexOf(k),j=i+ +mv.dataset.mv;if(j>=0&&j<favs.length){[favs[i],favs[j]]=[favs[j],favs[i]];store.set('favs',favs);renderGrid()}return}
   const f=e.target.closest('.fav');
   if(f){e.stopPropagation();const k=key(list[f.dataset.f]);favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];store.set('favs',favs);renderGrid();return}
@@ -420,6 +486,7 @@ async function fetchList(u,force,flt,max){if(busy)return;prog('جارٍ التح
 $('#aImp').onclick=()=>{const it=parseM3U($('#aM3u').value).filter(x=>!ALL.some(c=>c.name===x.name));custom.push(...it);saveCustom();$('#aM3u').value='';prog('تمت إضافة '+it.length+' قناة')};
 $('#aTest').onclick=testAll;
 $('#xCat').onchange=e=>{xCat=e.target.value;shown=150;renderGrid()};
+$('#xBack').onclick=()=>{xCat='';renderGrid();scrollTo(0,0)};
 $('#xMore').onclick=()=>{shown+=150;renderGrid()};
 $('#xTest').onclick=testShown;
 $('#xStop').onclick=()=>{busy=false};
@@ -474,17 +541,20 @@ $('#themeBtn').onclick=()=>{theme=theme==='light'?'dark':'light';store.set('them
 $('#report').onclick=()=>{const c=list[cur];if(!c)return;status[key(c)]=false;store.set('status',status);window.open('https://ig.me/m/miiii__11','_blank')};
 /* تنقّل بالأسهم (ريموت التلفاز) */
 addEventListener('keydown',e=>{if($('#player').classList.contains('on')||e.target.tagName==='INPUT'||!/^Arrow/.test(e.key))return;
-  const cs=[...document.querySelectorAll('.tab,.rchip,.card')],a=document.activeElement;if(!cs.includes(a)){if(cs[0]){cs[0].focus();e.preventDefault()}return}
+  const cs=[...document.querySelectorAll('.tab,.rchip,.tile,.card')],a=document.activeElement;if(!cs.includes(a)){if(cs[0]){cs[0].focus();e.preventDefault()}return}
   const r=a.getBoundingClientRect();let best=null,bd=1e9;
   for(const c of cs){if(c===a)continue;const q=c.getBoundingClientRect(),dx=q.left+q.width/2-(r.left+r.width/2),dy=q.top+q.height/2-(r.top+r.height/2),h=r.height/2;
     const ok=e.key==='ArrowRight'?dx>10&&Math.abs(dy)<h:e.key==='ArrowLeft'?dx<-10&&Math.abs(dy)<h:e.key==='ArrowDown'?dy>10:dy<-10;
     if(ok){const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=c}}}
   if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'center'});e.preventDefault()}});
+const net=()=>{$('#offline').hidden=navigator.onLine};
+addEventListener('online',()=>{net();if(extraState==='err')loadExtra()});addEventListener('offline',net);net();
 /* تثبيت كتطبيق + فحص تلقائي كل 24 ساعة */
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(window.Hls&&Hls.isSupported()&&Date.now()-store.get('lastCheck',0)>864e5)setTimeout(()=>testAll().then(()=>store.set('lastCheck',Date.now())),4000);
 history.replaceState(null,'');
 renderTabs();renderGrid();
+if(cat==='Extra')loadExtra();
 </script>
 </body>
 </html>
