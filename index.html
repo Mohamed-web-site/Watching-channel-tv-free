@@ -307,6 +307,8 @@ const CHANNELS = [
   {name:"France 24 Français", logo:"", cat:"قنوات دولية", url:"https://live.france24.com/hls/live/2037179-b/F24_FR_HI_HLS/master_5000.m3u8"},
   {name:"DW عربية", logo:"", cat:"قنوات دولية", url:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8"},
   {name:"2M Monde", logo:"https://i.ibb.co/4Z3jb040/87aebf8b47316315769a80f357b7fbd1.jpg", cat:"المغرب", url:["https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", "https://cdn-globecast.akamaized.net/live/eds/2m_monde/hls_video_ts_tuhawxpiemz257adfc/2m_monde.m3u8"]},
+  {name:"الأولى", logo:"", cat:"المغرب", url:["https://cdnamd-hls-globecast.akamaized.net/live/ramdisk/al_aoula_inter/hls_snrt/index.m3u8","http://cdn-hls.globecast.tv/live/ramdisk/al_aoula_inter/hls_snrt/index.m3u8"]},
+  {name:"الرياضية", logo:"", cat:"المغرب", url:["https://cdnamd-hls-globecast.akamaized.net/live/ramdisk/arryadia/hls_snrt/index.m3u8","http://cdn-hls.globecast.tv/live/ramdisk/arryadia/hls_snrt/index.m3u8"]},
   {name:"شادا تيفي", logo:"", cat:"المغرب", url:"https://edge13.vedge.infomaniak.com/livecast/ik:chadatv/manifest.m3u8"},
   /* مغربية */
   {name:"Medi1 TV", logo:"", cat:"المغرب", url:["https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-maghreb_jnbspmg/playlist_dvr.m3u8","https://streaming1.medi1tv.com/live/smil:medi1tv.smil/playlist.m3u8"]},
@@ -333,9 +335,12 @@ const PROXY='';/* عنوان Cloudflare Worker (اختياري) */
 const px=u=>PROXY&&/easybroadcast\.io/.test(u)?PROXY.replace(/\/?$/,'/')+'?u='+encodeURIComponent(u):u;
 let recent=store.get('recent',[]),theme=store.get('theme','dark');
 let EXTRA=[],extraState='',xCat='',shown=150,totalX=0;
+let MORE=[],moreState='',mCat='',ARAB=[],arabState='',aCat='';
+const COUNTRY_AR={ma:'المغرب',dz:'الجزائر',tn:'تونس',ly:'ليبيا',eg:'مصر',sd:'السودان',mr:'موريتانيا',sa:'السعودية',ae:'الإمارات',qa:'قطر',kw:'الكويت',bh:'البحرين',om:'عُمان',ye:'اليمن',iq:'العراق',sy:'سوريا',lb:'لبنان',jo:'الأردن',ps:'فلسطين',so:'الصومال',dj:'جيبوتي',km:'جزر القمر'};
+const isX=()=>['Extra','More','Arab'].includes(cat),XD=()=>cat==='Arab'?ARAB:cat==='More'?MORE:EXTRA,xcat=()=>cat==='Arab'?aCat:cat==='More'?mCat:xCat,xstate=()=>cat==='Arab'?arabState:cat==='More'?moreState:extraState;
 let custom=store.get('custom',[]),ALL=[...CHANNELS,...custom],cats,tmo;
-const CAT_AR={Favourites:'المفضلة','Most watched':'الأكثر مشاهدة',All:'الكل',Extra:'إضافية'}
-const GROUP_AR={News:'أخبار',Sports:'رياضة',Kids:'أطفال',Movies:'أفلام',Music:'موسيقى',Entertainment:'ترفيه',Documentary:'وثائقيات',Religious:'دينية',General:'عامة',Education:'تعليم',Lifestyle:'نمط الحياة',Comedy:'كوميديا',Animation:'رسوم متحركة',Business:'أعمال',Culture:'ثقافة',Weather:'الطقس',Shop:'تسوق',Series:'مسلسلات',Family:'عائلة',Classic:'كلاسيكية',Cooking:'طبخ',Travel:'سفر',Science:'علوم',Auto:'سيارات',Relax:'استرخاء',Legislative:'تشريعية',Public:'عامة',Outdoor:'مغامرات',Undefined:'غير مصنفة'};
+const CAT_AR={Favourites:'المفضلة','Most watched':'الأكثر مشاهدة',All:'الكل',Extra:'إضافية',More:'أكثر',Arab:'عربية'}
+const GROUP_AR={Morocco:'المغرب',Algeria:'الجزائر',Tunisia:'تونس',Egypt:'مصر','Saudi Arabia':'السعودية',UAE:'الإمارات','United Arab Emirates':'الإمارات',Qatar:'قطر',Kuwait:'الكويت',Lebanon:'لبنان',Palestine:'فلسطين',Jordan:'الأردن',Iraq:'العراق',France:'فرنسا',Spain:'إسبانيا',UK:'بريطانيا','United Kingdom':'بريطانيا',USA:'أمريكا','United States':'أمريكا',Italy:'إيطاليا',Germany:'ألمانيا',Turkey:'تركيا',Canada:'كندا',Brazil:'البرازيل',News:'أخبار',Sports:'رياضة',Kids:'أطفال',Movies:'أفلام',Music:'موسيقى',Entertainment:'ترفيه',Documentary:'وثائقيات',Religious:'دينية',General:'عامة',Education:'تعليم',Lifestyle:'نمط الحياة',Comedy:'كوميديا',Animation:'رسوم متحركة',Business:'أعمال',Culture:'ثقافة',Weather:'الطقس',Shop:'تسوق',Series:'مسلسلات',Family:'عائلة',Classic:'كلاسيكية',Cooking:'طبخ',Travel:'سفر',Science:'علوم',Auto:'سيارات',Relax:'استرخاء',Legislative:'تشريعية',Public:'عامة',Outdoor:'مغامرات',Undefined:'غير مصنفة'};
 /* زر الرجوع: يغلق الصفحة المفتوحة أولاً قبل الخروج */
 const layers=[];let skipPop=0;
 function openLayer(n){if(!layers.includes(n)){layers.push(n);history.pushState({l:n},'')}}
@@ -348,7 +353,7 @@ addEventListener('popstate',()=>{if(skipPop>0){skipPop--;return}
 const norm=t=>(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 const gl=g=>GROUP_AR[g]||g;;
 const catLabel=c=>CAT_AR[c]||c;
-const buildCats=()=>{cats=['Extra','All','Favourites','Most watched',...new Set(ALL.map(c=>c.cat).filter(Boolean))]};
+const buildCats=()=>{cats=['Extra','More','Arab','All','Favourites','Most watched',...new Set(ALL.map(c=>c.cat).filter(Boolean))]};
 buildCats();
 const key=c=>c.name;
 const initial=n=>((n.trim()[0]||'?').toUpperCase()).replace(/['"\\<>&]/,'?');
@@ -357,10 +362,10 @@ const esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 
 function getList(){
   let l=ALL;if(hideDead)l=l.filter(c=>status[key(c)]!==false);
-  if(query){const q=norm(query);return l.concat(EXTRA.filter(c=>!hideDead||status[key(c)]!==false)).filter(c=>norm(c.name).includes(q)).slice(0,300)}
-  if(cat==='Favourites')l=favs.map(k=>ALL.concat(EXTRA).find(c=>key(c)===k)).filter(c=>c&&(!hideDead||status[key(c)]!==false));
+  if(query){const q=norm(query);return l.concat(EXTRA.concat(MORE,ARAB).filter(c=>!hideDead||status[key(c)]!==false)).filter(c=>norm(c.name).includes(q)).filter((c,i,a)=>a.findIndex(x=>x.name===c.name)===i).slice(0,300)}
+  if(cat==='Favourites')l=favs.map(k=>ALL.concat(EXTRA,MORE,ARAB).find(c=>key(c)===k)).filter(c=>c&&(!hideDead||status[key(c)]!==false));
   else if(cat==='Most watched')l=l.filter(c=>views[key(c)]).sort((a,b)=>views[key(b)]-views[key(a)]).slice(0,20);
-  else if(cat==='Extra'){l=EXTRA.filter(c=>(!xCat||c.cat===xCat)&&(!hideDead||status[key(c)]!==false));totalX=l.length;l=l.slice(0,shown)}
+  else if(isX()){l=XD().filter(c=>(!xcat()||c.cat===xcat())&&(!hideDead||status[key(c)]!==false));totalX=l.length;l=l.slice(0,shown)}
   else if(cat!=='All')l=l.filter(c=>c.cat===cat);
   else{const o=[...new Set(l.map(c=>c.cat))];l=[...l].sort((a,b)=>o.indexOf(a.cat)-o.indexOf(b.cat))}
   return l;
@@ -395,19 +400,20 @@ mount:'<path d="m3 20 6-11 4 6 3-4 5 9z"/>',
 grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
 pin:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
 plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'};
-const KM={News:'news',أخبار:'news',Sports:'sport',رياضة:'sport',Kids:'kids',أطفال:'kids',Movies:'film',Series:'film',Music:'music',Entertainment:'star',Documentary:'globe',وثائقيات:'globe','قنوات دولية':'globe',Religious:'mosque',دينية:'mosque',General:'tv',Public:'tv',Education:'book',Lifestyle:'heart',Comedy:'smile',Animation:'spark',Business:'brief',Culture:'palette',Weather:'cloud',Shop:'bag',Family:'users',Classic:'clock',Cooking:'chef',Travel:'plane',Science:'flask',Auto:'car',Relax:'leaf',Legislative:'bank',Outdoor:'mount',Undefined:'grid',فلسطين:'pin',المغرب:'pin',Extra:'plus'};
+const KM={News:'news',أخبار:'news',Sports:'sport',رياضة:'sport',Kids:'kids',أطفال:'kids',Movies:'film',Series:'film',Music:'music',Entertainment:'star',Documentary:'globe',وثائقيات:'globe','قنوات دولية':'globe',Religious:'mosque',دينية:'mosque',General:'tv',Public:'tv',Education:'book',Lifestyle:'heart',Comedy:'smile',Animation:'spark',Business:'brief',Culture:'palette',Weather:'cloud',Shop:'bag',Family:'users',Classic:'clock',Cooking:'chef',Travel:'plane',Science:'flask',Auto:'car',Relax:'leaf',Legislative:'bank',Outdoor:'mount',Undefined:'grid',فلسطين:'pin',المغرب:'pin',Extra:'plus',More:'grid',Arab:'globe'};
 const ci=k=>`<svg viewBox="0 0 24 24">${CI[KM[k]]||CI.tv}</svg>`;
-function tilesHTML(){const m={};EXTRA.forEach(c=>{if(hideDead&&status[key(c)]===false)return;m[c.cat]=(m[c.cat]||0)+1});
+Object.values(COUNTRY_AR).forEach(n=>KM[n]='pin');KM['أخرى']='globe';
+function tilesHTML(){const m={};XD().forEach(c=>{if(hideDead&&status[key(c)]===false)return;m[c.cat]=(m[c.cat]||0)+1});
   const pri=['News','Sports','Kids','Movies','Series','Music','Entertainment','Documentary','Religious','Education','Comedy','Animation','Culture','Lifestyle','Cooking','Family','General'];
   const g=Object.keys(m).sort((a,b)=>{const x=pri.indexOf(a),y=pri.indexOf(b);return (x<0?99:x)-(y<0?99:y)||m[b]-m[a]});
   return `<div class="tiles">${g.map(k=>`<button class="tile" data-g="${esc(k)}">${ci(k)}<b>${esc(gl(k))}</b><small>${m[k]} قناة</small></button>`).join('')}</div>`}
 function renderTabs(){
   $('#tabs').innerHTML=cats.map(c=>{
-    const ic=c==='Favourites'?ICON.fav:c==='Most watched'?ICON.top:c==='All'?ICON.all:ICON.tv,sp=['Favourites','Most watched','All','Extra'].includes(c);
-    return `<button class="tab ${c===cat?'on':''}" data-c="${esc(c)}"><div class="ti">${sp&&c!=='Extra'?ic:ci(c)}</div><span>${esc(catLabel(c))}</span></button>`}).join('');
+    const ic=c==='Favourites'?ICON.fav:c==='Most watched'?ICON.top:c==='All'?ICON.all:ICON.tv,sp=['Favourites','Most watched','All','Extra','More','Arab'].includes(c);
+    return `<button class="tab ${c===cat?'on':''}" data-c="${esc(c)}"><div class="ti">${sp&&c!=='Extra'&&c!=='More'&&c!=='Arab'?ic:ci(c)}</div><span>${esc(catLabel(c))}</span></button>`}).join('');
 }
 function emptyMsg(){
-  if(cat==='Extra'&&!query)return extraState==='loading'?'جارٍ تحميل القنوات الإضافية…<br>قد يستغرق ذلك دقيقة.':extraState==='err'?'تعذر تحميل القنوات.<br>تحقق من اتصال الإنترنت ثم اضغط على «إضافية» مرة أخرى.':'لم يتم العثور على قنوات.';
+  if(isX()&&!query){const st=xstate();return st==='loading'?'جارٍ تحميل القنوات…<br>قد يستغرق ذلك دقيقة.':st==='err'?'تعذر تحميل القنوات.<br>تحقق من اتصال الإنترنت ثم اضغط على القسم مرة أخرى.':'لم يتم العثور على قنوات.'}
   return cat==='Favourites'&&!query?'لا توجد قنوات في المفضلة.<br>اضغط على القلب لإضافة قناة.':'لم يتم العثور على قنوات.'}
 const idb={
   open:()=>new Promise((res,rej)=>{const r=indexedDB.open('tvcache',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}),
@@ -425,12 +431,37 @@ async function loadExtra(){
     const raw=parseM3U(await r.text());idb.set('extra',{t:Date.now(),d:raw});EXTRA=filterExtra(raw);extraState='ok'}
   catch(e){if(!(c&&c.d))extraState='err'}
   renderGrid()}
+const filterMore=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
+  return arr.map(x=>({...x,url:x.url.filter(u=>!(https&&/^http:/i.test(u)))})).filter(x=>x.url.length&&!known.has(x.name)&&!/^(xxx|adult)$/i.test(x.cat))};
+async function loadMore(){
+  moreState='loading';
+  const c=await idb.get('more');
+  if(c&&c.d){MORE=filterMore(c.d);moreState='ok'}
+  renderGrid();
+  if(c&&Date.now()-c.t<864e5)return;
+  try{const r=await fetch('https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8');if(!r.ok)throw 0;
+    const raw=parseM3U(await r.text());idb.set('more',{t:Date.now(),d:raw});MORE=filterMore(raw);moreState='ok'}
+  catch(e){if(!(c&&c.d))moreState='err'}
+  renderGrid()}
+const filterArab=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
+  return arr.map(x=>{const m=/\.([a-z]{2})(?:@|$)/i.exec(x.id||'');return {...x,cat:COUNTRY_AR[m&&m[1].toLowerCase()]||'أخرى',url:x.url.filter(u=>!(https&&/^http:/i.test(u)))}})
+    .filter(x=>x.url.length&&!known.has(x.name)&&!/xxx|adult/i.test(x.id+x.name))};
+async function loadArab(){
+  arabState='loading';
+  const c=await idb.get('arab');
+  if(c&&c.d){ARAB=filterArab(c.d);arabState='ok'}
+  renderGrid();
+  if(c&&Date.now()-c.t<864e5)return;
+  try{const r=await fetch('https://iptv-org.github.io/iptv/languages/ara.m3u');if(!r.ok)throw 0;
+    const raw=parseM3U(await r.text());idb.set('arab',{t:Date.now(),d:raw});ARAB=filterArab(raw);arabState='ok'}
+  catch(e){if(!(c&&c.d))arabState='err'}
+  renderGrid()}
 async function testShown(){if(busy)return;busy=true;const items=list.slice();let ok=0;
   await pool(items,async c=>{let g=false;for(const u of [].concat(c.url)){if(await probe(u)){g=true;break}}status[key(c)]=g;if(g)ok++},8,d=>$('#xCount').textContent=`فحص ${d}/${items.length} — تعمل ${ok}`);
   busy=false;store.set('status',status);renderGrid()}
 function renderGrid(){
-  list=getList(); $('#title').textContent=query?'بحث':(cat==='Extra'&&xCat?gl(xCat):catLabel(cat));
-  const xt=cat==='Extra'&&!query&&extraState==='ok'&&!xCat,xs=cat==='Extra'&&!query&&extraState==='ok'&&!!xCat;if(xt)list=[];
+  list=getList(); $('#title').textContent=query?'بحث':(isX()&&xcat()?gl(xcat()):catLabel(cat));
+  const xt=isX()&&!query&&xstate()==='ok'&&!xcat(),xs=isX()&&!query&&xstate()==='ok'&&!!xcat();if(xt)list=[];
   $('#extraBar').hidden=!xs;$('#xMore').style.display=xs&&list.length<totalX?'block':'none';
   if(xs)$('#xCount').textContent=`عرض ${list.length} من ${totalX}`;
   const card=(c,i)=>`<div class="card ${status[key(c)]===false?'dead':status[key(c)]?'ok':''}" tabindex="0" data-i="${i}" role="button" aria-label="${esc(c.name)}"><button class="fav ${favs.includes(key(c))?'on':''}" data-f="${i}" aria-label="مفضلة">${ICON.fav}</button>${cat==='Favourites'&&!query?`<div class="mv"><button data-mv="-1" data-i="${i}">›</button><button data-mv="1" data-i="${i}">‹</button></div>`:''}<div class="logo">${logoHTML(c)}</div><div class="name">${esc(c.name)}</div><div class="tag">${esc(gl(c.cat||''))}</div></div>`;
@@ -441,9 +472,9 @@ function renderGrid(){
   else gh=list.map(card).join('');
   $('#grid').innerHTML=gh;renderRecent();
 }
-$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;cat=t.dataset.c;query='';shown=150;if(cat==='Extra')xCat='';if(cat==='Extra'&&extraState!=='ok'&&extraState!=='loading')loadExtra();$('#q').value='';renderTabs();renderGrid();t.scrollIntoView({inline:'center',behavior:'smooth'})};
+$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;cat=t.dataset.c;query='';shown=150;if(cat==='Extra')xCat='';if(cat==='More')mCat='';if(cat==='Arab')aCat='';if(cat==='Arab'&&arabState!=='ok'&&arabState!=='loading')loadArab();if(cat==='Extra'&&extraState!=='ok'&&extraState!=='loading')loadExtra();if(cat==='More'&&moreState!=='ok'&&moreState!=='loading')loadMore();$('#q').value='';renderTabs();renderGrid();t.scrollIntoView({inline:'center',behavior:'smooth'})};
 $('#grid').onclick=e=>{
-  const tl=e.target.closest('.tile');if(tl){xCat=tl.dataset.g;shown=150;renderGrid();scrollTo(0,0);return}
+  const tl=e.target.closest('.tile');if(tl){if(cat==='Arab')aCat=tl.dataset.g;else if(cat==='More')mCat=tl.dataset.g;else xCat=tl.dataset.g;shown=150;renderGrid();scrollTo(0,0);return}
   const mv=e.target.closest('[data-mv]');if(mv){e.stopPropagation();const k=key(list[mv.dataset.i]),i=favs.indexOf(k),j=i+ +mv.dataset.mv;if(j>=0&&j<favs.length){[favs[i],favs[j]]=[favs[j],favs[i]];store.set('favs',favs);renderGrid()}return}
   const f=e.target.closest('.fav');
   if(f){e.stopPropagation();const k=key(list[f.dataset.f]);favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];store.set('favs',favs);renderGrid();return}
@@ -534,7 +565,7 @@ async function fetchList(u,force,flt,max){if(busy)return;prog('جارٍ التح
 $('#aImp').onclick=()=>{const it=parseM3U($('#aM3u').value).filter(x=>!ALL.some(c=>c.name===x.name));custom.push(...it);saveCustom();$('#aM3u').value='';prog('تمت إضافة '+it.length+' قناة')};
 $('#aTest').onclick=testAll;
 $('#xCat').onchange=e=>{xCat=e.target.value;shown=150;renderGrid()};
-$('#xBack').onclick=()=>{xCat='';renderGrid();scrollTo(0,0)};
+$('#xBack').onclick=()=>{xCat='';mCat='';aCat='';renderGrid();scrollTo(0,0)};
 $('#xMore').onclick=()=>{shown+=150;renderGrid()};
 $('#xTest').onclick=testShown;
 $('#xStop').onclick=()=>{busy=false};
@@ -571,7 +602,7 @@ $('#optBody').onclick=e=>{const t=e.target.closest('.opt');if(!t)return;const [a
   else if(a==='pip')$('#pip').click();
   else if(a==='fs'){$('#opt').classList.remove('on');closeLayerUI('opt');$('#fs').click();return}
   renderOpts()};
-function renderRecent(){const el=$('#recent'),rl=recent.map(k=>ALL.concat(EXTRA).find(c=>key(c)===k)).filter(Boolean);
+function renderRecent(){const el=$('#recent'),rl=recent.map(k=>ALL.concat(EXTRA,MORE,ARAB).find(c=>key(c)===k)).filter(Boolean);
   el.innerHTML=cat==='All'&&!query&&rl.length?`<div class="rowhead">شاهدتها مؤخراً</div><div class="hrow">${rl.map((c,i)=>`<button class="rchip" data-r="${i}">${logoHTML(c)}<span>${esc(c.name)}</span></button>`).join('')}</div>`:'';el._l=rl}
 $('#recent').onclick=e=>{const b=e.target.closest('[data-r]');if(b){list=$('#recent')._l;play(+b.dataset.r)}};
 /* السحب لتغيير القناة، والنقر المزدوج، والتدوير التلقائي */
@@ -596,7 +627,7 @@ addEventListener('keydown',e=>{if($('#player').classList.contains('on')||e.targe
     if(ok){const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=c}}}
   if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'center'});e.preventDefault()}});
 const net=()=>{$('#offline').hidden=navigator.onLine};
-addEventListener('online',()=>{net();if(extraState==='err')loadExtra()});addEventListener('offline',net);net();
+addEventListener('online',()=>{net();if(extraState==='err')loadExtra();if(moreState==='err')loadMore();if(arabState==='err')loadArab()});addEventListener('offline',net);net();
 const SITE='https://mohamed-web-site.github.io/Watching-channel-tv-free/';
 $('#shareApp').onclick=async()=>{const b=$('#shareApp'),t=b.textContent;
   try{if(navigator.share)await navigator.share({title:'بث مباشر | القنوات التلفزيونية',text:'شاهد القنوات التلفزيونية مباشرة مجاناً:',url:SITE});
