@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050912">
+<meta name="theme-color" content="#f1f3f8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="بث مباشر">
 <meta name="description" content="شاهد القنوات التلفزيونية مباشرة من هاتفك: أخبار ورياضة وأطفال وأفلام، وقنوات مغربية وعربية وعالمية، بدون تسجيل.">
@@ -180,6 +180,84 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .tab .ti svg{width:20px;height:20px}
 .tab.on .ti{background:none;border:0;color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* TV interface — compact, light channel browser */
+:root{--bg:#f1f3f8;--bg2:#fff;--card:#fff;--line:#e4e8f0;--line2:#dce2ed;--blue:#287cf4;--cyan:#287cf4;--text:#202632;--mute:#707b8c;--red:#e74756;--r:14px}
+body{background:var(--bg)}
+.bg,.bg i,.bg::after{display:none!important}
+.top{background:var(--bg);border:0;backdrop-filter:none;padding:14px 14px 5px;gap:4px;position:relative}
+.top h1{font-size:21px;letter-spacing:0;font-weight:800}
+.top h1 b{color:var(--text);background:none}
+.ib{width:39px;height:39px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.ib svg{width:20px;height:20px}
+.ib:hover{background:var(--line)}
+.search,.search.on{display:block;padding:6px 14px 0}
+.search input{height:44px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);padding-inline-start:42px}
+.search{position:relative}
+.search::before{content:"";position:absolute;right:29px;top:21px;width:13px;height:13px;border:2px solid var(--mute);border-radius:50%;pointer-events:none}
+.search::after{content:"";position:absolute;right:27px;top:35px;width:8px;height:2px;background:var(--mute);transform:rotate(45deg);pointer-events:none}
+.tabs{padding:12px 14px;gap:7px;position:relative}
+.tab{padding:7px 15px;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:700;gap:0;min-height:34px}
+.tab .ti{display:none}
+.tab.on{background:var(--blue);color:white;border-color:var(--blue);box-shadow:none}
+main{padding:2px 14px 30px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.card{min-height:0;padding:8px 5px 7px;gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 2px 5px rgba(27,39,65,.045);justify-content:center;overflow:hidden}
+.card:hover,.card:focus-visible{transform:none;border-color:var(--blue);box-shadow:0 2px 8px rgba(27,39,65,.1)}
+.logo{min-height:0;height:65px;flex:none;width:100%;display:grid;place-items:center}
+.logo img{max-width:90%;max-height:58px;object-fit:contain;filter:none}
+.logo .ph{width:48px;height:48px;border-radius:12px;font-size:21px;background:var(--line);color:var(--text)}
+.name{font-size:11px;line-height:1.35;font-weight:700;color:var(--text);min-height:15px}
+.tag{display:none}
+.fav{top:3px;right:3px;width:23px;height:23px;border-radius:8px;background:var(--card);color:var(--mute);opacity:.85}
+.fav svg{width:13px;height:13px}
+.fav.on{color:var(--red)}
+.mv{top:3px;left:3px}.mv button{width:19px;height:19px;background:var(--card)}
+.rowhead{font-size:16px;margin:9px 0 0;color:var(--text)}
+.hrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;overflow:visible;padding:2px 0 8px}
+.hrow .card{min-width:0}
+.rchip{width:auto;min-width:76px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.rchip .logo{height:48px}.rchip .logo img{max-height:45px}
+.hrow:has(.rchip){display:flex;overflow-x:auto}
+#recent .hrow{display:flex;overflow-x:auto}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tile{padding:15px 5px;border-radius:12px;gap:5px}
+.tile b{font-size:12px}.tile small{font-size:11px}
+.tile svg{width:26px;height:26px}
+.foot{padding:14px 0 28px}
+.pbar{background:var(--card);border-color:var(--line);gap:4px;flex-wrap:wrap}
+.pbar h2{min-width:70px}
+.stage{box-shadow:none}
+.strip{background:var(--bg);gap:8px;padding:10px 14px}
+.chip{width:78px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px;gap:3px}
+.chip .ci{width:48px;height:42px;border:0;background:transparent}
+.chip.on{background:var(--card);border-color:var(--blue);color:var(--blue);box-shadow:none}
+.info,.sec,.box{color:var(--text)}
+.sec,.box{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.btn{background:var(--blue);color:white;border-radius:12px}
+.btn.ghost{color:var(--text);background:var(--card);border:1px solid var(--line2)}
+.phead{background:var(--bg)}
+.pal{background:var(--bg);border-color:var(--line)}
+.modal{background:rgba(20,30,45,.45)}
+#offline{background:#e74756}
+#viewMode{flex:none}
+body.list-mode .grid,body.list-mode .hrow{display:flex;flex-direction:column;gap:8px}
+body.list-mode #recent .hrow{flex-direction:row}
+body.list-mode .card{flex-direction:row;justify-content:flex-start;align-items:center;text-align:start;padding:9px 12px;gap:12px;min-height:64px}
+body.list-mode .card .logo{width:55px;height:44px;flex:none}
+body.list-mode .card .logo img{max-height:40px}
+body.list-mode .card .name{font-size:14px;flex:1}
+body.list-mode .card .tag{display:block;background:transparent}
+body.list-mode .fav{position:static;width:28px;height:28px;order:4}
+body.list-mode .mv{position:static;order:5}
+body.list-mode .rowhead{margin-top:8px}
+:root[data-theme=light]{--bg:#f1f3f8;--bg2:#fff;--card:#fff;--line:#e4e8f0;--line2:#dce2ed;--text:#202632;--mute:#707b8c}
+:root[data-theme=dark]{--bg:#11151d;--bg2:#1a202b;--card:#202735;--line:#303949;--line2:#3a4659;--text:#edf2fa;--mute:#a2aec0}
+[data-theme=light] .top,[data-theme=light] .pbar,[data-theme=dark] .top,[data-theme=dark] .pbar{background:var(--bg)}
+[data-theme=light] .fav,[data-theme=light] .mv button,[data-theme=dark] .fav,[data-theme=dark] .mv button{background:var(--card)}
+@media(min-width:700px){.grid,.hrow{grid-template-columns:repeat(6,minmax(0,1fr))}.logo{height:85px}.logo img{max-height:75px}.name{font-size:13px}}
+@media(max-width:350px){.grid,.hrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -189,6 +267,7 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
   <h1><b id="title">Favourites</b></h1>
   <button class="ib" id="btnAdd" aria-label="الملف الشخصي"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
   <button class="ib" id="btnSearch" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button class="ib" id="viewMode" aria-label="تبديل عرض القنوات" title="شبكة / قائمة"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
   <button class="ib" id="btnRefresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
 </header>
 <div class="search" id="searchBox"><input id="q" type="search" placeholder="ابحث عن قناة…" autocomplete="off"></div>
@@ -333,7 +412,7 @@ let favs=store.get('favs',[]), views=store.get('views',{}), cat='Extra', list=[]
 let status=store.get('status',{}),hideDead=store.get('hideDead',true);
 const PROXY='';/* عنوان Cloudflare Worker (اختياري) */
 const px=u=>PROXY&&/easybroadcast\.io/.test(u)?PROXY.replace(/\/?$/,'/')+'?u='+encodeURIComponent(u):u;
-let recent=store.get('recent',[]),theme=store.get('theme','dark');
+let recent=store.get('recent',[]),theme=store.get('theme','light');
 let EXTRA=[],extraState='',xCat='',shown=150,totalX=0;
 let MORE=[],moreState='',mCat='',ARAB=[],arabState='',aCat='';
 const COUNTRY_AR={ma:'المغرب',dz:'الجزائر',tn:'تونس',ly:'ليبيا',eg:'مصر',sd:'السودان',mr:'موريتانيا',sa:'السعودية',ae:'الإمارات',qa:'قطر',kw:'الكويت',bh:'البحرين',om:'عُمان',ye:'اليمن',iq:'العراق',sy:'سوريا',lb:'لبنان',jo:'الأردن',ps:'فلسطين',so:'الصومال',dj:'جيبوتي',km:'جزر القمر'};
@@ -481,7 +560,7 @@ $('#grid').onclick=e=>{
   const c=e.target.closest('.card');if(c)play(+c.dataset.i);
 };
 $('#grid').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))play(+e.target.dataset.i)};
-$('#btnSearch').onclick=()=>{$('#searchBox').classList.toggle('on');if($('#searchBox').classList.contains('on'))$('#q').focus();else{query='';$('#q').value='';renderGrid()}};
+$('#btnSearch').onclick=()=>$('#q').focus();
 $('#q').oninput=e=>{query=e.target.value.trim();renderGrid()};
 $('#btnRefresh').onclick=()=>{favs=store.get('favs',[]);views=store.get('views',{});renderTabs();renderGrid()};
 
@@ -614,7 +693,7 @@ matchMedia('(orientation:landscape)').addEventListener('change',e=>{if(!$('#play
 /* حفظ الصوت */
 {const v=$('#video');v.volume=store.get('vol',1);v.muted=store.get('muted',false);v.style.objectFit=fit;v.addEventListener('volumechange',()=>{store.set('vol',v.volume);store.set('muted',v.muted)})}
 /* الوضع الفاتح/الداكن */
-const applyTheme=()=>{document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='light'?'#f3f6fc':'#050912'};
+const applyTheme=()=>{document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='light'?'#f1f3f8':'#11151d'};
 $('#themeBtn').onclick=()=>{theme=theme==='light'?'dark':'light';store.set('theme',theme);applyTheme()};applyTheme();
 /* الإبلاغ عن مشكلة */
 $('#report').onclick=()=>{const c=list[cur];if(!c)return;status[key(c)]=false;store.set('status',status);window.open('https://ig.me/m/miiii__11_','_blank')};
@@ -641,6 +720,15 @@ if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#ins
 /* تثبيت كتطبيق + فحص تلقائي كل 24 ساعة */
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(window.Hls&&Hls.isSupported()&&Date.now()-store.get('lastCheck',0)>864e5)setTimeout(()=>testAll().then(()=>store.set('lastCheck',Date.now())),4000);
+/* Channel view preference */
+function setView(mode){
+ document.body.classList.toggle('list-mode',mode==='list');
+ $('#viewMode').setAttribute('aria-pressed',String(mode==='list'));
+ $('#viewMode').title=mode==='list'?'عرض الشبكة':'عرض القائمة';
+ $('#viewMode').innerHTML=mode==='list'?'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></svg>';
+}
+setView(store.get('channelView','grid'));
+$('#viewMode').onclick=()=>{const mode=document.body.classList.contains('list-mode')?'grid':'list';store.set('channelView',mode);setView(mode)};
 history.replaceState(null,'');
 renderTabs();renderGrid();
 if(cat==='Extra')loadExtra();
