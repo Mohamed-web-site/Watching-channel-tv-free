@@ -412,8 +412,11 @@ let favs=store.get('favs',[]), views=store.get('views',{}), cat='Extra', list=[]
 let status=store.get('status',{}),hideDead=false;store.set('hideDead',false);
 /* Do not hide channels based on old browser probe results. */
 if(!store.get('visibleChannelsV2',false)){hideDead=false;store.set('hideDead',false);store.set('visibleChannelsV2',true)}
-const PROXY='';/* عنوان Cloudflare Worker (اختياري) */
-const px=u=>PROXY&&/easybroadcast\.io/.test(u)?PROXY.replace(/\/?$/,'/')+'?u='+encodeURIComponent(u):u;
+/* رابط Cloudflare Worker أو بروكسي HTTPS (اختياري) لتشغيل روابط http داخل https */
+const PROXY='';
+const needsProxy=u=>/^http:/i.test(u)||/easybroadcast\.io/i.test(u);
+const px=u=>(PROXY&&needsProxy(u))?PROXY.replace(/\/?$/,'/')+'?u='+encodeURIComponent(u):u;
+const upgradeHttps=u=>/^http:\/\//i.test(u)?u.replace(/^http:\/\//i,'https://'):u;
 let recent=store.get('recent',[]),theme=store.get('theme','light');
 let EXTRA=[],extraState='',xCat='',shown=150,totalX=0;
 let MORE=[],moreState='',mCat='',ARAB=[],arabState='',aCat='';
@@ -502,7 +505,7 @@ const idb={
   open:()=>new Promise((res,rej)=>{const r=indexedDB.open('tvcache',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}),
   async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
   async set(k,v){try{const d=await this.open();d.transaction('k','readwrite').objectStore('k').put(v,k)}catch(e){}}};
-const filterExtra=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
+const filterExtra=arr=>{const known=new Set(ALL.map(c=>c.name));
   return arr.map(x=>({...x,url:x.url})).filter(x=>x.url.length&&!known.has(x.name)&&!/^(xxx|adult)$/i.test(x.cat))};
 async function loadExtra(){
   extraState='loading';
@@ -514,7 +517,7 @@ async function loadExtra(){
     const raw=parseM3U(await r.text());if(!raw.length)throw Error('Empty playlist');idb.set('extra',{t:Date.now(),d:raw});EXTRA=filterExtra(raw);extraState='ok'}
   catch(e){if(!(c&&c.d))extraState='err'}
   renderGrid()}
-const filterMore=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
+const filterMore=arr=>{const known=new Set(ALL.map(c=>c.name));
   return arr.map(x=>({...x,url:x.url})).filter(x=>x.url.length&&!known.has(x.name)&&!/^(xxx|adult)$/i.test(x.cat))};
 async function loadMore(){
   moreState='loading';
@@ -526,7 +529,7 @@ async function loadMore(){
     const raw=parseM3U(await r.text());if(!raw.length)throw Error('Empty playlist');idb.set('more',{t:Date.now(),d:raw});MORE=filterMore(raw);moreState='ok'}
   catch(e){if(!(c&&c.d))moreState='err'}
   renderGrid()}
-const filterArab=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
+const filterArab=arr=>{const known=new Set(ALL.map(c=>c.name));
   return arr.map(x=>{const m=/\.([a-z]{2})(?:@|$)/i.exec(x.id||'');return {...x,cat:COUNTRY_AR[m&&m[1].toLowerCase()]||'أخرى',url:x.url}})
     .filter(x=>x.url.length&&!known.has(x.name)&&!/xxx|adult/i.test(x.id+x.name))};
 async function loadArab(){
@@ -592,21 +595,38 @@ function play(i){
   const on=$('#strip .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
   load(c.url);
 }
-function load(url,k=0){
-  const v=$('#video'),srcs=srcsOf(url),u=srcs[k]?px(srcs[k]):srcs[k];curK=k;clearTimeout(tmo);
+function load(url,k=0,stage=0){
+  const v=$('#video'),srcs=srcsOf(url),raw=srcs[k];curK=k;clearTimeout(tmo);
   if(hls){hls.destroy();hls=null}
   v.removeAttribute('src');v.load();
-  if(!u){setMsg('لا يوجد رابط بث لهذه القناة.');return}
-  if(location.protocol==='https:'&&/^http:/i.test(u)){if(k+1<srcs.length)return load(url,k+1);setMsg('هذا المصدر يعمل عبر HTTP وقد يمنعه المتصفح على هذا الموقع الآمن (HTTPS). اختر مصدراً آخر إن توفر.');return}
+  if(!raw){setMsg('لا يوجد رابط بث لهذه القناة.');return}
+  const isHttp=location.protocol==='https:'&&/^http:/i.test(raw);
+  let u=raw;
+  if(isHttp&&stage===0){
+    u=upgradeHttps(raw);
+  }else if(isHttp&&stage===1&&PROXY){
+    u=px(raw);
+  }else if(isHttp&&(stage>=2||!PROXY)){
+    if(k+1<srcs.length)return load(url,k+1,0);
+    setMsg('هذا المصدر يعمل عبر HTTP فقط ولا يدعم HTTPS مباشرة على GitHub Pages. أضف رابط بروكسي HTTPS في المتغير PROXY أو اختر قناة بديلة.');
+    return;
+  }else{
+    u=px(raw);
+  }
   setMsg('<div class="spin"></div>جاري التحميل…');
-  const fail=()=>{clearTimeout(tmo);k+1<srcs.length?load(url,k+1):setMsg('تعذر تشغيل المصدر. قد يكون الخادم متوقفاً أو يمنع التشغيل من هذا الموقع (CORS).<br><button class="retry" onclick="load(list[cur].url)">إعادة المحاولة</button>')};
+  const nextStep=()=>{
+    clearTimeout(tmo);
+    if(isHttp&&stage===0&&PROXY)return load(url,k,1);
+    if(k+1<srcs.length)return load(url,k+1,0);
+    setMsg('تعذر تشغيل المصدر. قد يكون الخادم متوقفاً أو يمنع التشغيل من هذا الموقع (CORS/HTTPS).<br><button class="retry" onclick="load(list[cur].url)">إعادة المحاولة</button>');
+  };
   if(/\.m3u8/i.test(u)&&window.Hls&&Hls.isSupported()){
     hls=new Hls({enableWorker:true,lowLatencyMode:true});
     hls.loadSource(u);hls.attachMedia(v);
     hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(qh>0){const ix=hls.levels.findIndex(l=>l.height===qh);if(ix>=0)hls.currentLevel=ix}v.play().catch(()=>{});if($('#opt').classList.contains('on'))renderOpts()});
-    hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal){d.type===Hls.ErrorTypes.NETWORK_ERROR&&d.details!=='manifestLoadError'?hls.startLoad():fail()}});
+    hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal){d.type===Hls.ErrorTypes.NETWORK_ERROR&&d.details!=='manifestLoadError'?hls.startLoad():nextStep()}});
   }else{v.src=u;v.play().catch(()=>{})}
-  tmo=setTimeout(fail,15000);v.onerror=fail;v.onplaying=()=>{clearTimeout(tmo);setMsg('');v.playbackRate=speed};v.onwaiting=()=>setMsg('<div class="spin"></div>جارٍ التخزين المؤقت…');
+  tmo=setTimeout(nextStep,15000);v.onerror=nextStep;v.onplaying=()=>{clearTimeout(tmo);setMsg('');v.playbackRate=speed};v.onwaiting=()=>setMsg('<div class="spin"></div>جارٍ التخزين المؤقت…');
 }
 $('#strip').onclick=e=>{const c=e.target.closest('.chip');if(c)play(+c.dataset.j)};
 $('#back').onclick=close;
@@ -639,7 +659,7 @@ function parseM3U(t){const out=[],map={};let x=null;
   return out}
 const prog=t=>$('#prog').textContent=t;
 async function probe(u){
-  if(location.protocol==='https:'&&/^http:/i.test(u))return false;
+  if(location.protocol==='https:'&&/^http:/i.test(u)&&!PROXY)return false;
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
   try{const r=await fetch(px(u),{signal:ac.signal});if(!r.ok)return false;
     if(!/\.m3u8/i.test(u)){ac.abort();return true}
@@ -671,7 +691,7 @@ $('#aHide').onclick=()=>{hideDead=!hideDead;store.set('hideDead',hideDead);hideL
 hideLbl();
 $('#aClear').onclick=()=>{if(confirm('هل تريد حذف جميع القنوات المضافة؟')){custom=[];saveCustom()}};
 let curK=0,sleepT=null,sleepMin=0,fit=store.get('fit','contain'),speed=store.get('speed',1),qh=store.get('qh',-1);
-const srcsOf=u=>[].concat(u||[]).filter(Boolean).sort((a,b)=>Number(/^http:/i.test(a))-Number(/^http:/i.test(b))); 
+const srcsOf=u=>[].concat(u||[]).filter(Boolean);
 function renderOpts(){
   const c=list[cur]||{},v=$('#video');
   const b=(t,a,on)=>`<button class="opt ${on?'on':''}" data-a="${a}">${t}</button>`;
@@ -688,11 +708,11 @@ $('#opts').onclick=()=>{renderOpts();$('#opt').classList.add('on');openLayer('op
 $('#optClose').onclick=()=>{$('#opt').classList.remove('on');closeLayerUI('opt')};
 $('#optBody').onclick=e=>{const t=e.target.closest('.opt');if(!t)return;const [a,x]=t.dataset.a.split(':'),v=$('#video'),c=list[cur];
   if(a==='q'&&hls){hls.currentLevel=+x;qh=+x<0?-1:hls.levels[+x].height;store.set('qh',qh)}
-  else if(a==='s')load(c.url,+x);
+  else if(a==='s')load(c.url,+x,0);
   else if(a==='f'){fit=x;v.style.objectFit=x;store.set('fit',x)}
   else if(a==='p'){speed=+x;v.playbackRate=speed;store.set('speed',speed)}
   else if(a==='z'){sleepMin=+x;clearTimeout(sleepT);if(sleepMin)sleepT=setTimeout(()=>{v.pause();sleepMin=0},sleepMin*60000)}
-  else if(a==='r')load(c.url);
+  else if(a==='r')load(c.url,0,0);
   else if(a==='m')v.muted=!v.muted;
   else if(a==='cast'){v.remote?v.remote.prompt().catch(()=>{}):v.webkitShowPlaybackTargetPicker()}
   else if(a==='pip')$('#pip').click();
