@@ -409,7 +409,9 @@ const ICON={
   tv:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m8 2 4 3 4-3"/></svg>'};
 
 let favs=store.get('favs',[]), views=store.get('views',{}), cat='Extra', list=[], cur=-1, hls=null, query='';
-let status=store.get('status',{}),hideDead=store.get('hideDead',true);
+let status=store.get('status',{}),hideDead=store.get('hideDead',false);
+/* Do not hide channels based on old browser probe results. */
+if(!store.get('visibleChannelsV2',false)){hideDead=false;store.set('hideDead',false);store.set('visibleChannelsV2',true)}
 const PROXY='';/* عنوان Cloudflare Worker (اختياري) */
 const px=u=>PROXY&&/easybroadcast\.io/.test(u)?PROXY.replace(/\/?$/,'/')+'?u='+encodeURIComponent(u):u;
 let recent=store.get('recent',[]),theme=store.get('theme','light');
@@ -719,7 +721,7 @@ addEventListener('appinstalled',()=>{$('#installBox').hidden=true});
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#installBox').hidden=true;
 /* تثبيت كتطبيق + فحص تلقائي كل 24 ساعة */
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(window.Hls&&Hls.isSupported()&&Date.now()-store.get('lastCheck',0)>864e5)setTimeout(()=>testAll().then(()=>store.set('lastCheck',Date.now())),4000);
+/* Automatic probing disabled: a failed browser fetch does not prove a stream is offline. Manual checks remain available. */
 /* Channel view preference */
 function setView(mode){
  document.body.classList.toggle('list-mode',mode==='list');
