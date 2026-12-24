@@ -443,7 +443,7 @@ const esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 
 function getList(){
   let l=ALL;if(hideDead)l=l.filter(c=>status[key(c)]!==false);
-  if(query){const q=norm(query);return l.concat(EXTRA.concat(MORE,ARAB).filter(c=>!hideDead||status[key(c)]!==false)).filter(c=>norm(c.name).includes(q)).filter((c,i,a)=>a.findIndex(x=>x.name===c.name)===i).slice(0,300)}
+  if(query){const q=norm(query);return l.concat(EXTRA.concat(MORE,ARAB).filter(c=>!hideDead||status[key(c)]!==false)).filter(c=>norm(c.name).includes(q)).filter((c,i,a)=>a.findIndex(x=>x.name===c.name)===i)}
   if(cat==='Favourites')l=favs.map(k=>ALL.concat(EXTRA,MORE,ARAB).find(c=>key(c)===k)).filter(c=>c&&(!hideDead||status[key(c)]!==false));
   else if(cat==='Most watched')l=l.filter(c=>views[key(c)]).sort((a,b)=>views[key(b)]-views[key(a)]).slice(0,20);
   else if(isX()){l=XD().filter(c=>(!xcat()||c.cat===xcat())&&(!hideDead||status[key(c)]!==false));totalX=l.length;l=l.slice(0,shown)}
@@ -510,8 +510,8 @@ async function loadExtra(){
   if(c&&c.d){EXTRA=filterExtra(c.d);extraState='ok'}
   renderGrid();
   if(c&&Date.now()-c.t<864e5)return;
-  try{const r=await fetch('https://iptv-org.github.io/iptv/index.m3u');if(!r.ok)throw 0;
-    const raw=parseM3U(await r.text());idb.set('extra',{t:Date.now(),d:raw});EXTRA=filterExtra(raw);extraState='ok'}
+  try{const r=await fetch('https://iptv-org.github.io/iptv/index.m3u',{signal:AbortSignal.timeout(25000)});if(!r.ok)throw 0;
+    const raw=parseM3U(await r.text());if(!raw.length)throw Error('Empty playlist');idb.set('extra',{t:Date.now(),d:raw});EXTRA=filterExtra(raw);extraState='ok'}
   catch(e){if(!(c&&c.d))extraState='err'}
   renderGrid()}
 const filterMore=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
@@ -522,8 +522,8 @@ async function loadMore(){
   if(c&&c.d){MORE=filterMore(c.d);moreState='ok'}
   renderGrid();
   if(c&&Date.now()-c.t<864e5)return;
-  try{const r=await fetch('https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8');if(!r.ok)throw 0;
-    const raw=parseM3U(await r.text());idb.set('more',{t:Date.now(),d:raw});MORE=filterMore(raw);moreState='ok'}
+  try{const r=await fetch('https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8',{signal:AbortSignal.timeout(25000)});if(!r.ok)throw 0;
+    const raw=parseM3U(await r.text());if(!raw.length)throw Error('Empty playlist');idb.set('more',{t:Date.now(),d:raw});MORE=filterMore(raw);moreState='ok'}
   catch(e){if(!(c&&c.d))moreState='err'}
   renderGrid()}
 const filterArab=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
@@ -535,8 +535,8 @@ async function loadArab(){
   if(c&&c.d){ARAB=filterArab(c.d);arabState='ok'}
   renderGrid();
   if(c&&Date.now()-c.t<864e5)return;
-  try{const r=await fetch('https://iptv-org.github.io/iptv/languages/ara.m3u');if(!r.ok)throw 0;
-    const raw=parseM3U(await r.text());idb.set('arab',{t:Date.now(),d:raw});ARAB=filterArab(raw);arabState='ok'}
+  try{const r=await fetch('https://iptv-org.github.io/iptv/languages/ara.m3u',{signal:AbortSignal.timeout(25000)});if(!r.ok)throw 0;
+    const raw=parseM3U(await r.text());if(!raw.length)throw Error('Empty playlist');idb.set('arab',{t:Date.now(),d:raw});ARAB=filterArab(raw);arabState='ok'}
   catch(e){if(!(c&&c.d))arabState='err'}
   renderGrid()}
 async function testShown(){if(busy)return;busy=true;const items=list.slice();let ok=0;
@@ -553,7 +553,11 @@ function renderGrid(){
   else if(!list.length)gh=`<div class="empty">${ICON.fav}<br>${emptyMsg()}</div>`;
   else if(cat==='All'&&!query){let last;list.forEach((c,i)=>{if(i===0||c.cat!==last){if(i)gh+='</div>';gh+=`<div class="rowhead">${esc(gl(c.cat||'أخرى'))}</div><div class="hrow">`;last=c.cat}gh+=card(c,i)});gh+='</div>'}
   else gh=list.map(card).join('');
-  $('#grid').innerHTML=gh;renderRecent();
+  const states=[['إضافية',extraState],['أكثر',moreState],['عربية',arabState]];
+  if(query){const pending=states.filter(x=>x[1]==='loading'||x[1]==='');const failed=states.filter(x=>x[1]==='err');
+    if(pending.length||failed.length){const msg=(pending.length?'جار تحميل: '+pending.map(x=>x[0]).join('، ')+' — ':'')+(failed.length?'تعذر تحميل: '+failed.map(x=>x[0]).join('، '):'');
+      gh='<div class="empty" style="padding:12px">'+esc(msg)+(failed.length?'<br><button id="retryCatalogues" class="btn">إعادة تحميل اللوائح</button>':'')+'</div>'+gh;}}
+  $('#grid').innerHTML=gh;const retry=$('#retryCatalogues');if(retry)retry.onclick=()=>{loadSearchCatalogues()};renderRecent();
 }
 $('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;cat=t.dataset.c;query='';shown=150;if(cat==='Extra')xCat='';if(cat==='More')mCat='';if(cat==='Arab')aCat='';if(cat==='Arab'&&arabState!=='ok'&&arabState!=='loading')loadArab();if(cat==='Extra'&&extraState!=='ok'&&extraState!=='loading')loadExtra();if(cat==='More'&&moreState!=='ok'&&moreState!=='loading')loadMore();$('#q').value='';renderTabs();renderGrid();t.scrollIntoView({inline:'center',behavior:'smooth'})};
 $('#grid').onclick=e=>{
@@ -574,7 +578,7 @@ function loadSearchCatalogues(){
 }
 let searchTimer;
 $('#q').oninput=e=>{query=e.target.value.trim();renderGrid();clearTimeout(searchTimer);if(query)searchTimer=setTimeout(loadSearchCatalogues,250)};
-$('#btnRefresh').onclick=()=>{favs=store.get('favs',[]);views=store.get('views',{});renderTabs();renderGrid()};
+$('#btnRefresh').onclick=()=>{favs=store.get('favs',[]);views=store.get('views',{});if(query)loadSearchCatalogues();else if(cat==='Extra')loadExtra();else if(cat==='More')loadMore();else if(cat==='Arab')loadArab();renderTabs();renderGrid()};
 
 /* player */
 function setMsg(html){const m=$('#msg');m.innerHTML=html?`<div>${html}</div>`:'';m.classList.toggle('on',!!html)}
