@@ -409,7 +409,7 @@ const ICON={
   tv:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m8 2 4 3 4-3"/></svg>'};
 
 let favs=store.get('favs',[]), views=store.get('views',{}), cat='Extra', list=[], cur=-1, hls=null, query='';
-let status=store.get('status',{}),hideDead=store.get('hideDead',false);
+let status=store.get('status',{}),hideDead=false;store.set('hideDead',false);
 /* Do not hide channels based on old browser probe results. */
 if(!store.get('visibleChannelsV2',false)){hideDead=false;store.set('hideDead',false);store.set('visibleChannelsV2',true)}
 const PROXY='';/* عنوان Cloudflare Worker (اختياري) */
@@ -494,6 +494,8 @@ function renderTabs(){
     return `<button class="tab ${c===cat?'on':''}" data-c="${esc(c)}"><div class="ti">${sp&&c!=='Extra'&&c!=='More'&&c!=='Arab'?ic:ci(c)}</div><span>${esc(catLabel(c))}</span></button>`}).join('');
 }
 function emptyMsg(){
+  if(query&&[extraState,moreState,arabState].some(s=>s==='loading'))return 'جارٍ تحميل لوائح القنوات للبحث…';
+  if(query&&[extraState,moreState,arabState].some(s=>s==='err'))return 'تعذر تحميل بعض لوائح القنوات. تحقق من الإنترنت وأعد البحث.';
   if(isX()&&!query){const st=xstate();return st==='loading'?'جارٍ تحميل القنوات…<br>قد يستغرق ذلك دقيقة.':st==='err'?'تعذر تحميل القنوات.<br>تحقق من اتصال الإنترنت ثم اضغط على القسم مرة أخرى.':'لم يتم العثور على قنوات.'}
   return cat==='Favourites'&&!query?'لا توجد قنوات في المفضلة.<br>اضغط على القلب لإضافة قناة.':'لم يتم العثور على قنوات.'}
 const idb={
@@ -501,7 +503,7 @@ const idb={
   async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
   async set(k,v){try{const d=await this.open();d.transaction('k','readwrite').objectStore('k').put(v,k)}catch(e){}}};
 const filterExtra=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
-  return arr.map(x=>({...x,url:x.url.filter(u=>!(https&&/^http:/i.test(u)))})).filter(x=>x.url.length&&!known.has(x.name)&&!/^(xxx|adult)$/i.test(x.cat))};
+  return arr.map(x=>({...x,url:x.url})).filter(x=>x.url.length&&!known.has(x.name)&&!/^(xxx|adult)$/i.test(x.cat))};
 async function loadExtra(){
   extraState='loading';
   const c=await idb.get('extra');
@@ -513,7 +515,7 @@ async function loadExtra(){
   catch(e){if(!(c&&c.d))extraState='err'}
   renderGrid()}
 const filterMore=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
-  return arr.map(x=>({...x,url:x.url.filter(u=>!(https&&/^http:/i.test(u)))})).filter(x=>x.url.length&&!known.has(x.name)&&!/^(xxx|adult)$/i.test(x.cat))};
+  return arr.map(x=>({...x,url:x.url})).filter(x=>x.url.length&&!known.has(x.name)&&!/^(xxx|adult)$/i.test(x.cat))};
 async function loadMore(){
   moreState='loading';
   const c=await idb.get('more');
@@ -525,7 +527,7 @@ async function loadMore(){
   catch(e){if(!(c&&c.d))moreState='err'}
   renderGrid()}
 const filterArab=arr=>{const known=new Set(ALL.map(c=>c.name)),https=location.protocol==='https:';
-  return arr.map(x=>{const m=/\.([a-z]{2})(?:@|$)/i.exec(x.id||'');return {...x,cat:COUNTRY_AR[m&&m[1].toLowerCase()]||'أخرى',url:x.url.filter(u=>!(https&&/^http:/i.test(u)))}})
+  return arr.map(x=>{const m=/\.([a-z]{2})(?:@|$)/i.exec(x.id||'');return {...x,cat:COUNTRY_AR[m&&m[1].toLowerCase()]||'أخرى',url:x.url}})
     .filter(x=>x.url.length&&!known.has(x.name)&&!/xxx|adult/i.test(x.id+x.name))};
 async function loadArab(){
   arabState='loading';
@@ -563,7 +565,15 @@ $('#grid').onclick=e=>{
 };
 $('#grid').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))play(+e.target.dataset.i)};
 $('#btnSearch').onclick=()=>$('#q').focus();
-$('#q').oninput=e=>{query=e.target.value.trim();renderGrid()};
+// Search all channel catalogues, including those not opened yet.
+function loadSearchCatalogues(){
+  if(!query)return;
+  if(extraState===''||extraState==='err')loadExtra();
+  if(moreState===''||moreState==='err')loadMore();
+  if(arabState===''||arabState==='err')loadArab();
+}
+let searchTimer;
+$('#q').oninput=e=>{query=e.target.value.trim();renderGrid();clearTimeout(searchTimer);if(query)searchTimer=setTimeout(loadSearchCatalogues,250)};
 $('#btnRefresh').onclick=()=>{favs=store.get('favs',[]);views=store.get('views',{});renderTabs();renderGrid()};
 
 /* player */
@@ -582,9 +592,10 @@ function load(url,k=0){
   const v=$('#video'),srcs=srcsOf(url),u=srcs[k]?px(srcs[k]):srcs[k];curK=k;clearTimeout(tmo);
   if(hls){hls.destroy();hls=null}
   v.removeAttribute('src');v.load();
-  if(!u){setMsg('تعذر تشغيل القناة.<br>جرّب قناة أخرى أو أعد المحاولة.');return}
+  if(!u){setMsg('لا يوجد رابط بث لهذه القناة.');return}
+  if(location.protocol==='https:'&&/^http:/i.test(u)){if(k+1<srcs.length)return load(url,k+1);setMsg('هذا المصدر يعمل عبر HTTP وقد يمنعه المتصفح على هذا الموقع الآمن (HTTPS). اختر مصدراً آخر إن توفر.');return}
   setMsg('<div class="spin"></div>جاري التحميل…');
-  const fail=()=>{clearTimeout(tmo);k+1<srcs.length?load(url,k+1):setMsg('تعذر تشغيل القناة.<br>جرّب قناة أخرى أو أعد المحاولة.<br><button class="retry" onclick="load(list[cur].url)">إعادة المحاولة</button>')};
+  const fail=()=>{clearTimeout(tmo);k+1<srcs.length?load(url,k+1):setMsg('تعذر تشغيل المصدر. قد يكون الخادم متوقفاً أو يمنع التشغيل من هذا الموقع (CORS).<br><button class="retry" onclick="load(list[cur].url)">إعادة المحاولة</button>')};
   if(/\.m3u8/i.test(u)&&window.Hls&&Hls.isSupported()){
     hls=new Hls({enableWorker:true,lowLatencyMode:true});
     hls.loadSource(u);hls.attachMedia(v);
@@ -656,7 +667,7 @@ $('#aHide').onclick=()=>{hideDead=!hideDead;store.set('hideDead',hideDead);hideL
 hideLbl();
 $('#aClear').onclick=()=>{if(confirm('هل تريد حذف جميع القنوات المضافة؟')){custom=[];saveCustom()}};
 let curK=0,sleepT=null,sleepMin=0,fit=store.get('fit','contain'),speed=store.get('speed',1),qh=store.get('qh',-1);
-const srcsOf=u=>[].concat(u||[]).filter(s=>!(location.protocol==='https:'&&/^http:/i.test(s)));
+const srcsOf=u=>[].concat(u||[]).filter(Boolean).sort((a,b)=>Number(/^http:/i.test(a))-Number(/^http:/i.test(b))); 
 function renderOpts(){
   const c=list[cur]||{},v=$('#video');
   const b=(t,a,on)=>`<button class="opt ${on?'on':''}" data-a="${a}">${t}</button>`;
